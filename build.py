@@ -34,8 +34,9 @@ def wifi_icon(col, level):
     lvl = max(1, min(4, level)) if level else 1
     full, active = USER_WIFI[lvl]
     dim = "" if level else ' opacity="0.35"'
-    # kanvas asli 120, glyph 96x80 di (10,20); skala 0.36 -> 34.6x28.8
-    return svg(f'<g transform="translate(3.1 2.4) scale(0.36)"{dim}>'
+    # kanvas asli 120, glyph 96x80 di (10,20); skala 0.375 -> tinggi
+    # visual 30 (sama rata semua ikon tray), bbox y 9..39, x 6..42.
+    return svg(f'<g transform="translate(2.25 1.5) scale(0.375)"{dim}>'
                f'<path d="{full}" fill="{col}" opacity="0.4"/>'
                f'<path d="{active}" fill="{col}"/></g>')
 
@@ -44,8 +45,9 @@ def battery_icon(col, pct, charging=False, bg="#FFFFFF"):
     # (frame 0..19 ~= 0..100%), filled, bolt cutout pas charging.
     frame = max(0, min(19, round(pct / 100 * 19)))
     d = (USER_CHARGE if charging else USER_BATT)[frame]
-    # glyph asli 22x36 di (9,11) dalam frame 40x60; skala 0.95
-    return svg(f'<g transform="translate(5 -3.6) scale(0.95)">'
+    # glyph asli 22x36 di (9,11) dalam frame 40x60; skala 0.833 ->
+    # tinggi visual 30 sama rata ikon tray lain, bbox y 9..39.
+    return svg(f'<g transform="translate(7.33 -0.17) scale(0.8333)">'
                f'<path d="{d}" fill="{col}" fill-rule="evenodd"/></g>')
 
 # Ikon bluetooth+notifikasi kiriman user (zip stat_sys_data_bluetooth /
@@ -54,17 +56,25 @@ USER_BT = "M13.5 40L11.5 42L10 42L8 39L18.5 31L19 29.25L9.75 22.75L8.25 21.25L8.
 USER_NOTIF = "M32.25 39L20 27L20.25 39.5ZM11 11.75L47 47.5L47.25 48.75L45 51L37.25 43.75L11.75 43.5L11.75 39.75L15.75 39L16 22.25L6.25 12.75L8.5 10L9.5 10ZM32.75 14L36.5 16L40 21L41 25L40.75 35L36.75 31.25L36.25 23.25L33.5 19L29 17.25L23.5 18.25L21.25 16L21.25 15L25 13.5L25.25 11L27.25 9L29.5 9L30.75 10L31.5 13.25ZM28.75 50L25.75 49.25L24 46.25L32.25 46L32 48Z"
 
 def bluetooth_icon(col, opacity=1):
-    # glyph asli 30x44 di (8,8) dalam frame 45x60; skala 0.68 -> tinggi
-    # ~30 di kanvas 48, sejajar wifi/baterai tray.
+    # glyph asli ~29x43 di (8,8) dalam frame 45x60; skala 0.694 ->
+    # tinggi visual 30 sama rata semua ikon tray, bbox y 9..39.
     op = f' opacity="{opacity}"' if opacity != 1 else ""
-    return svg(f'<g transform="translate(8.4 3.6) scale(0.68)"{op}>'
+    return svg(f'<g transform="translate(8.3 3.45) scale(0.694)"{op}>'
                f'<path d="{USER_BT}" fill="{col}" fill-rule="evenodd"/></g>')
 
-def notification_icon(col):
-    # glyph asli 42x43 di (6,9) dalam frame 57x60; skala 0.62 -> tinggi
-    # ~27 di kanvas 48, sejajar ikon tray lain.
-    return svg(f'<g transform="translate(7.3 5.1) scale(0.62)">'
-               f'<path d="{USER_NOTIF}" fill="{col}" fill-rule="evenodd"/></g>')
+def notification_icon(col, disabled=False):
+    # Notifikasi normal: lonceng POLOS tanpa coret (yang satunya, gaya
+    # filled sama kayak ikon user), tinggi visual 30 sama rata ikon
+    # tray lain (bbox y 9..39). Varian disabled tetap lonceng coret
+    # kiriman user (stat_sys_ringer_silent), diskala tinggi 30 juga.
+    if disabled:
+        return svg(f'<g transform="translate(4.9 2.57) scale(0.714)" opacity="0.55">'
+                   f'<path d="{USER_NOTIF}" fill="{col}" fill-rule="evenodd"/></g>')
+    return svg(f'<circle cx="24" cy="11" r="2.1" fill="{col}"/>'
+               f'<path d="M24 12.5 C18.2 12.5 14.8 17 14.8 23 L14.8 28.8 '
+               f'L11.6 34.6 L36.4 34.6 L33.2 28.8 L33.2 23 '
+               f'C33.2 17 29.8 12.5 24 12.5 Z" fill="{col}"/>'
+               f'<circle cx="24" cy="37.2" r="1.9" fill="{col}"/>')
 
 def launcher_icon(col):
     # Launcher ChromeOS: dot-grid 3x3 (ganti logo Apple sisa tema macOS)
@@ -73,17 +83,32 @@ def launcher_icon(col):
     return svg(dots)
 
 def volume_icon(col, level):  # 0 mute .. 3 high
-    parts = [f'<path d="M8 19 v10 h6 l10 8 V11 L14 19 Z" fill="{col}"/>']
+    # Tinggi visual 30 sama rata semua ikon tray (speaker y 9..39),
+    # digedein dari sebelumnya (~25) biar sejajar wifi/baterai.
+    parts = [f'<path d="M9 19 v10 h6 l11 10 V9 L15 19 Z" fill="{col}"/>']
     if level == 0:
-        parts.append(f'<path d="M30 19 l10 10 M40 19 L30 29" stroke="{col}" stroke-width="4" stroke-linecap="round"/>')
-    for i, r in enumerate((7, 13)):
+        parts.append(f'<path d="M31 19 l10 10 M41 19 L31 29" stroke="{col}" stroke-width="3.8" stroke-linecap="round"/>')
+    for i, (x, r) in enumerate(((29.5, 8.5), (33, 13.5))):
         if i < level:
-            parts.append(f'<path d="M31 {24-r*0.7:.0f} A{r} {r} 0 0 1 31 {24+r*0.7:.0f}" fill="none" '
-                         f'stroke="{col}" stroke-width="4" stroke-linecap="round"/>')
-    return svg(f'<g transform="translate(1.2 1.2) scale(0.95)">{"".join(parts)}</g>')
+            parts.append(f'<path d="M{x} {24-r*0.72:.1f} A{r} {r} 0 0 1 {x} {24+r*0.72:.1f}" fill="none" '
+                         f'stroke="{col}" stroke-width="3.6" stroke-linecap="round"/>')
+    return svg("".join(parts))
 
 def simple_icon(col, kind):
-    return svg(f'<g transform="translate(-2.9 -2.9) scale(1.12)">{_simple_body(col, kind)}</g>')
+    # Semua ikon tray tinggi visualnya sama rata 30 di kanvas 48
+    # (bbox y 9..39, center 24,24); skala per-ikon ngikut bbox glyph
+    # aslinya. Drive lebar jadi dibatasi lebarnya, bukan tingginya.
+    xform = {
+        "clipboard": "translate(3.43 4.71) scale(0.857)",   # glyph h35
+        "phone": "translate(4 4) scale(0.833)",             # glyph h36
+        "brightness": "translate(6 6) scale(0.75)",         # glyph h40
+        "wired": "translate(0.77 -0.68) scale(0.968)",      # glyph h31
+        "drive": "translate(1.2 1.2) scale(0.95)",          # lebar, cap width
+        "moon": "translate(1.5 1.5) scale(0.938)",          # glyph h32
+        "bell": "translate(4.54 3.32) scale(0.811)",        # glyph h37
+        "bluetooth": "translate(4 4) scale(0.833)",         # glyph h36
+    }.get(kind, "translate(4 4) scale(0.833)")
+    return svg(f'<g transform="{xform}">{_simple_body(col, kind)}</g>')
 
 def _simple_body(col, kind):
     if kind == "bluetooth":
@@ -152,9 +177,10 @@ def icon_theme(theme, glyph, inherit):
     for n in ("bluetooth-active", "bluetooth", "bluetooth-paired"):
         w(os.path.join(st, n + ".svg"), bluetooth_icon(glyph))
     w(os.path.join(st, "bluetooth-disabled.svg"), bluetooth_icon(glyph, 0.4))
-    for n in ("notifications", "notification", "preferences-system-notifications",
-              "notifications-disabled", "notification-disabled"):
+    for n in ("notifications", "notification", "preferences-system-notifications"):
         w(os.path.join(st, n + ".svg"), notification_icon(glyph))
+    for n in ("notifications-disabled", "notification-disabled"):
+        w(os.path.join(st, n + ".svg"), notification_icon(glyph, disabled=True))
     for n in ("klipper", "clipboard", "edit-paste"):
         w(os.path.join(st, n + ".svg"), simple_icon(glyph, "clipboard"))
     w(os.path.join(st, "kdeconnect.svg"), simple_icon(glyph, "phone"))
@@ -297,7 +323,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.3.0", "Category": "Plasma Theme"},
+                    "Version": "2.4.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), panel_background_svg(t["panel"]))
@@ -461,7 +487,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.3.0", "Category": "Global Theme"},
+                    "Version": "2.4.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     up = "ChromeOS-light" if t["name"] == "Light" else "ChromeOS"  # vinceliuice
     scheme = "ChromeOS" + t["name"]               # ChromeOSLight/Dark

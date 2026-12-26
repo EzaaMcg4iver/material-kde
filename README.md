@@ -1,7 +1,10 @@
 # Material KDE — Becca ChromeOS
 
 Tema KDE Plasma 6.8.4 gaya ChromeOS/Android Material, dibuat Becca Labs.
-**v2.3.0: ikon bluetooth+notifikasi kiriman user** (zip
+**v2.4.0: notifikasi lonceng polos** (tanpa coret; coret cuma buat
+varian disabled) **+ semua ikon tray tinggi visual sama rata 30**
+di kanvas 48 (wifi/baterai/bluetooth/notifikasi/volume digedein
+sejajar, KDE Connect/brightness/clipboard disamain). v2.3.0: ikon bluetooth+notifikasi kiriman user (zip
 `stat_sys_data_bluetooth`/`stat_sys_ringer_silent`, ditrace jadi SVG +
 besar disesuaikan sejajar wifi/baterai) **+ sudut atas taskbar rounded
 beneran kepake** (panel-background desktoptheme upstream yang aktif
