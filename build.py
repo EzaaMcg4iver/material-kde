@@ -33,16 +33,16 @@ def wifi_icon(col, level):  # gaya Material/ChromeOS: fan terisi, kecil di tenga
         parts.append(f'<path d="{d}" fill="{col}" opacity="{op}"/>')
     dot_op = 1 if level > 0 else 0.25
     parts.append(f'<path d="M8 16l3 3 3-3c-1.65-1.66-4.34-1.66-6 0z" fill="{col}" opacity="{dot_op}"/>')
-    return svg(f'<g transform="translate(8.4 10) scale(1.3)">{"".join(parts)}</g>')
+    return svg(f'<g transform="translate(6 7) scale(1.5)">{"".join(parts)}</g>')
 
 def battery_icon(col, pct, charging=False):
-    # badan kecil ala ChromeOS: 26x13, outline tipis, cap mungil
-    fillw = max(0, min(20, 20 * pct / 100))
-    bolt = (f'<path d="M25.5 16 L20 26 h3.8 L21.5 33 L28 22.5 h-3.8 Z" fill="{col}"/>'
+    # Android 13: pill rounded penuh, cap kecil, isi mengikuti persen
+    fillw = max(0, min(24, 24 * pct / 100))
+    bolt = (f'<path d="M25 14 L19 25 h4 L21 34 L29 22 h-4 Z" fill="{col}"/>'
             if charging else "")
-    inner = "" if charging else f'<rect x="12" y="20.5" width="{fillw:.1f}" height="7" rx="1.8" fill="{col}"/>'
-    return svg(f'<rect x="9" y="17.5" width="26" height="13" rx="4" fill="none" stroke="{col}" stroke-width="2.4"/>'
-               f'<path d="M37.5 21 v6 a3 3 0 0 0 0-6Z" fill="{col}"/>{inner}{bolt}')
+    inner = "" if charging else f'<rect x="11" y="19" width="{fillw:.1f}" height="10" rx="5" fill="{col}"/>'
+    return svg(f'<rect x="8" y="17" width="30" height="14" rx="7" fill="none" stroke="{col}" stroke-width="2.6"/>'
+               f'<rect x="39.5" y="21" width="3" height="6" rx="1.5" fill="{col}"/>{inner}{bolt}')
 
 def volume_icon(col, level):  # 0 mute .. 3 high
     parts = [f'<path d="M8 19 v10 h6 l10 8 V11 L14 19 Z" fill="{col}"/>']
@@ -141,7 +141,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.1.0", "Category": "Plasma Theme"},
+                    "Version": "1.2.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), frame_svg(t["panel"], radius=18))
@@ -272,7 +272,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.1.0", "Category": "Global Theme"},
+                    "Version": "1.2.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "contents", "defaults"),
       "[kdeglobals][General]\nColorScheme=" + name + "\n\n"
