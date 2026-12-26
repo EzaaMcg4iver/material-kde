@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   id="svg2"
+   version="1.1"
+   viewBox="0 0 51 58.999999"
+   sodipodi:docname="switch.svgz"
+   inkscape:version="1.3.2 (091e20ef0f, 2023-11-25)"
+   width="51"
+   height="59"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs57">
+    <radialGradient
+       inkscape:collect="always"
+       xlink:href="#shadow"
+       id="radialGradient1675"
+       cx="108"
+       cy="111.5"
+       fx="108"
+       fy="111.5"
+       r="11.5"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       id="shadow">
+      <stop
+         id="stop0"
+         offset="0"
+         style="stop-color:#000;stop-opacity:1" />
+      <stop
+         id="stop1"
+         offset="0.7391304374"
+         style="stop-color:#000;stop-opacity:.2" />
+      <stop
+         id="stop2"
+         offset="0.8260869384"
+         style="stop-color:#000;stop-opacity:.1" />
+      <stop
+         id="stop3"
+         offset="0.8695651889"
+         style="stop-color:#000;stop-opacity:.05" />
+      <stop
+         id="stop4"
+         offset="1"
+         style="stop-color:#000;stop-opacity:0" />
+    </linearGradient>
+  </defs>
+  <sodipodi:namedview
+     id="namedview55"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="true"
+     inkscape:zoom="13.859993"
+     inkscape:cx="33.874476"
+     inkscape:cy="13.636371"
+     inkscape:window-width="1920"
+     inkscape:window-height="954"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg2"
+     showguides="true">
+    <inkscape:grid
+       type="xygrid"
+       id="grid286"
+       originx="0"
+       originy="9.9999996e-08"
+       spacingy="1"
+       spacingx="1"
+       units="px"
+       visible="true" />
+    <sodipodi:guide
+       position="0,11"
+       orientation="0,-1"
+       id="guide663"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="11,22"
+       orientation="1,0"
+       id="guide665"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="11,23"
+       orientation="0,-1"
+       id="guide4433"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="45,-9.9999999"
+       orientation="1,0"
+       id="guide826"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="56,-21"
+       orientation="0,-1"
+       id="guide828"
+       inkscape:locked="false" />
+  </sodipodi:namedview>
+  <style
+     id="current-color-scheme"
+     type="text/css">.ColorScheme-Text {
+            color:#232629;
+            stop-color:#232629;
+        }
+        .ColorScheme-Background {
+            color:#eff0f1;
+            stop-color:#eff0f1;
+        }
+        .ColorScheme-Highlight {
+            color:#3daee9;
+            stop-color:#3daee9;
+        }
+        .ColorScheme-ButtonText {
+            color:#232629;
+            stop-color:#232629;
+        }
+        .ColorScheme-ButtonBackground {
+            color:#eff0f1;
+            stop-color:#eff0f1;
+        }</style>
+  <rect
+     id="hint-stretch-borders"
+     y="7.0100002"
+     width="4"
+     height="4"
+     fill="#ff2a2a"
+     x="0" />
+  <rect
+     style="fill:#0000ff;stroke-width:145.989;stroke-linecap:round"
+     id="hint-bar-size"
+     width="38"
+     height="16"
+     x="7"
+     y="18" />
+  <g
+     id="handle"
+     transform="translate(-66,21)">
+    <path
+       id="rect835-3-6"
+       d="M 67,15 H 89 V 37 H 67 Z"
+       fill="none"
+       opacity="0.02" />
+    <rect
+       id="rect841-6-6-5-3-3"
+       class="ColorScheme-ButtonBackground"
+       x="67"
+       y="15"
+       width="22"
+       height="22"
+       rx="11"
+       fill="currentColor" />
+  </g>
+  <g
+     transform="translate(-30,-11)"
+     id="handle-focus">
+    <path
+       id="rect1962"
+       d="m 95,19 c -7,0 -13,6 -13,13 0,7 6,13 13,13 7,0 13,-6 13,-13 0,-7 -6,-13 -13,-13 z m 0,2 c 6,0 11,5 11,11 0,6 -5,11 -11,11 -6,0 -11,-5 -11,-11 0,-6 5,-11 11,-11 z"
+       style="color:#3daee9;opacity:0.33;fill:currentColor;stop-color:#3daee9"
+       class="ColorScheme-Highlight"
+       sodipodi:nodetypes="ssssssssss" />
+  </g>
+  <g
+     id="handle-shadow"
+     transform="matrix(1.0769231,0,0,1.0769231,-31.923079,-71.076926)">
+    <rect
+       id="rect3114-3-3"
+       height="26"
+       style="opacity:0.00100002;fill:#000000;fill-opacity:0.00392157"
+       width="26"
+       x="95"
+       y="97" />
+    <circle
+       style="fill:url(#radialGradient1675);fill-opacity:1;fill-rule:evenodd"
+       id="path1195-6"
+       cx="108"
+       cy="111.5"
+       r="11.5" />
+  </g>
+  <g
+     id="handle-hover"
+     transform="translate(-38,-44)">
+    <path
+       id="path4176"
+       d="m 62,80 h 22 v 22 H 62 Z"
+       fill="none"
+       opacity="0.02" />
+    <rect
+       id="rect4180"
+       class="ColorScheme-ButtonBackground"
+       x="62"
+       y="80"
+       width="22"
+       height="22"
+       rx="11"
+       fill="currentColor" />
+  </g>
+  <g
+     id="handle-pressed"
+     transform="translate(-15,-44)">
+    <path
+       id="path4342"
+       d="m 62,80 h 22 v 22 H 62 Z"
+       fill="none"
+       opacity="0.02" />
+    <rect
+       id="rect4346"
+       class="ColorScheme-ButtonBackground"
+       x="62"
+       y="80"
+       width="22"
+       height="22"
+       rx="11"
+       fill="currentColor" />
+  </g>
+  <g
+     id="inactive-left"
+     transform="translate(-1,16)">
+    <rect
+       id="rect8"
+       width="9"
+       height="18"
+       x="6"
+       y="-17"
+       rx="0"
+       ry="0"
+       style="fill:none" />
+    <path
+       id="path9"
+       d="m 15,-16 a 8,8 0 0 0 -8,8 8,8 0 0 0 8,8 z"
+       class="ColorScheme-ButtonText"
+       fill="currentColor"
+       style="opacity:0.1" />
+  </g>
+  <g
+     id="inactive-center"
+     transform="translate(0,16)">
+    <rect
+       id="rect9"
+       width="5"
+       height="18"
+       x="14"
+       y="-17"
+       style="fill:none" />
+    <rect
+       id="rect10"
+       width="5"
+       height="16"
+       x="14"
+       y="-16"
+       class="ColorScheme-ButtonText"
+       fill="currentColor"
+       style="opacity:0.1" />
+  </g>
+  <use
+     x="0"
+     y="0"
+     xlink:href="#inactive-left"
+     id="inactive-right"
+     transform="matrix(-1,0,0,1,33,2.3559322e-7)" />
+  <use
+     x="0"
+     y="0"
+     xlink:href="#active-left"
+     id="active-right"
+     transform="matrix(-1,0,0,1,79,0)" />
+  <g
+     id="active-left"
+     transform="translate(22,16)">
+    <rect
+       id="rect1"
+       width="9"
+       height="18"
+       x="6"
+       y="-17"
+       rx="0"
+       ry="0"
+       style="fill:none" />
+    <path
+       id="path1"
+       d="m 15,-16 a 8,8 0 0 0 -8,8 8,8 0 0 0 8,8 z"
+       class="ColorScheme-Highlight"
+       fill="currentColor" />
+  </g>
+  <g
+     id="active-center"
+     transform="translate(23,16)">
+    <rect
+       id="rect2"
+       width="5"
+       height="18"
+       x="14"
+       y="-17"
+       style="fill:none" />
+    <rect
+       id="rect3"
+       width="5"
+       height="16"
+       x="14"
+       y="-16"
+       class="ColorScheme-Highlight"
+       fill="currentColor" />
+  </g>
+</svg>
