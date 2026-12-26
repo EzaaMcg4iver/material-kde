@@ -182,7 +182,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.6.0", "Category": "Plasma Theme"},
+                    "Version": "1.7.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), panel_background_svg(t["panel"]))
@@ -331,7 +331,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.6.0", "Category": "Global Theme"},
+                    "Version": "1.7.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "contents", "defaults"),
       "[kdeglobals][General]\nColorScheme=" + name + "\n\n"
@@ -349,6 +349,13 @@ def main():
                               (DARK, "#F5F5F7", "Colloid-Grey-Dark")]:
         icon_theme("BeccaChromeOS" + t["name"], glyph, inherit)
         plasma_style(t)
+        # Ikon status tray dari vinceliuice/ChromeOS-kde (GPL-3.0, lihat README)
+        up = os.path.join(ROOT, "upstream", t["name"].lower())
+        dst = os.path.join(SHARE, "plasma", "desktoptheme",
+                           "BeccaChromeOS" + t["name"], "icons")
+        os.makedirs(dst, exist_ok=True)
+        for f in os.listdir(up):
+            shutil.copy(os.path.join(up, f), os.path.join(dst, f))
         aurorae(t)
         lookandfeel(t)
         w(os.path.join(SHARE, "color-schemes", "BeccaChromeOS" + t["name"] + ".colors"),

@@ -12,10 +12,14 @@ sebagai opsi. Inter disarankan sebagai font sistem.
   search pill, tile app rounded, tooltip/button/lineedit pill Material.
 - **Colors** `BeccaChromeOSLight` / `BeccaChromeOSDark` — skema warna mono:
   light `#FAFAFC/#FFFFFF/#F0F0F4`, dark `#0E0E12/#16161C/#1C1C22`.
-- **Ikon status** gaya Android 13 — wifi fan solid, baterai vertikal pill
-  (cap di atas, isi dari bawah) + persen di sampingnya, volume, bluetooth,
-  notifikasi. Launcher dot-grid 3x3 gaya ChromeOS. Ikon app lain
-  mewarisi Colloid-Grey (fallback Breeze).
+- **Ikon status tray** (wifi/sinyal, baterai, volume, notifikasi, device,
+  KDE Connect, clipboard) diambil dari
+  [vinceliuice/ChromeOS-kde](https://github.com/vinceliuice/ChromeOS-kde)
+  (folder `upstream/`, dipasang ke Plasma Style `icons/`). Ikon status
+  tema ikon (fallback) gaya Android 13 — wifi fan solid, baterai vertikal
+  pill + persen di sampingnya, volume, bluetooth, notifikasi. Launcher
+  dot-grid 3x3 gaya ChromeOS. Ikon app lain mewarisi Colloid-Grey
+  (fallback Breeze).
 - **Window decoration Aurorae** — tombol minimize garis / maximize kotak /
   close X di kanan, gaya Material (bukan traffic light macOS).
 - **Global theme (Look and Feel)** + layout shelf: launcher kiri
@@ -92,4 +96,10 @@ python3 build.py
 
 ## Lisensi
 
-MIT — lihat `LICENSE`.
+Kode tema Becca Labs: MIT — lihat `LICENSE`.
+
+Ikon status di `upstream/` dan salinannya di
+`share/plasma/desktoptheme/*/icons/` berasal dari
+[vinceliuice/ChromeOS-kde](https://github.com/vinceliuice/ChromeOS-kde)
+karya vinceliuice, berlisensi **GNU GPL v3** — lihat `LICENSE-GPL-3.0.txt`.
+Ikon-ikon tersebut tetap di bawah GPL v3.
