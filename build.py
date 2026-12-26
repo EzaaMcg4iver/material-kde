@@ -22,34 +22,31 @@ def svg(body, vb="0 0 48 48"):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{body}</svg>\n'
 
 # ---------- ikon status gaya Android/ChromeOS ----------
-def wifi_icon(col, level):  # Android 13: fan solid, apex bawah, band melengkung
-    cx, cy = 24, 41  # apex fan
-    def pt(r, deg):  # deg dari vertikal, - kiri + kanan
-        a = math.radians(deg)
-        return f"{cx + r * math.sin(a):.1f} {cy - r * math.cos(a):.1f}"
-    def band(ro, ri):
-        return (f"M{pt(ro, -46)} A{ro} {ro} 0 0 1 {pt(ro, 46)} "
-                f"L{pt(ri, 46)} A{ri} {ri} 0 0 0 {pt(ri, -46)} Z")
-    parts = []
-    for i, (ro, ri) in enumerate([(30, 24.5), (22, 16.5), (14, 9)]):
-        op = 1 if level >= 4 - i else 0.25
-        parts.append(f'<path d="{band(ro, ri)}" fill="{col}" opacity="{op}"/>')
-    wedge_op = 1 if level >= 1 else 0.25
-    parts.append(f'<path d="M{cx} {cy} L{pt(6.5, -46)} A6.5 6.5 0 0 1 {pt(6.5, 46)} Z" '
-                 f'fill="{col}" opacity="{wedge_op}"/>')
-    return svg("".join(parts))
+# Path ikon wifi+baterai kiriman user (zip stat_sys_* Android),
+# ditrace dari PNG alpha-nya jadi SVG biar tajam + bisa di-recolor.
+USER_WIFI = {1: ('M50 20L66 20L82 24L95 31L106 41L90 60L90 62L85 66L78 77L69 86L69 88L59 98L59 100L56 99L52 92L47 88L43 81L38 77L38 75L10 42L24 29L34 24Z', 'M52 67L65 67L81 71L59 99L55 97L55 95L35 72Z'), 2: ('M50 20L66 20L82 24L95 31L106 41L92 60L69 86L69 88L59 98L59 100L56 99L52 92L47 88L43 81L38 77L38 75L33 71L33 69L10 42L24 29L34 24Z', 'M48 42L73 43L87 48L95 53L93 58L59 99L55 97L55 95L50 91L46 84L21 55L22 52L31 47Z'), 3: ('M48 20L68 20L80 23L94 30L106 41L92 60L69 86L69 88L59 98L59 100L56 99L43 81L10 43L10 41L22 30L36 23Z', 'M53 20L63 20L81 24L93 30L105 40L103 46L93 56L93 58L59 99L55 97L55 95L50 91L46 84L10 42L23 30L35 24Z'), 4: ('M48 20L68 20L80 23L94 30L106 41L92 60L69 86L69 88L59 98L59 100L56 99L43 81L10 43L10 41L22 30L36 23Z', 'M53 20L63 20L81 24L93 30L105 40L103 46L93 56L93 58L59 99L55 97L55 95L50 91L46 84L10 42L23 30L35 24Z')}
+USER_BATT = ['M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 42L28 42L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 41L28 41L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 39L28 39L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 38L28 38L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 36L28 36L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 35L28 35L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 34L28 34L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 33L28 33L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 32L28 32L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 31L28 31L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 31L28 31L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 30L28 30L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 29L28 29L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 28L28 28L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 27L28 27L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 26L28 26L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 24L28 24L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 22L28 22L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 20L28 20L28 18Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15Z']
+USER_CHARGE = ['M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 42L16 42L16 44L21 44L21 42L28 42L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 41L16 41L16 44L21 44L22 41L28 41L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 39L16 39L16 44L21 44L21 42L22 42L23 39L28 39L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 38L16 38L16 44L21 44L23 38L28 38L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 36L16 36L16 44L21 44L21 42L22 42L24 36L28 36L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 36L16 36L16 44L21 44L21 42L22 42L24 36L25 36L25 35L28 35L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L28 34L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L28 33L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L28 32L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 30L13 30L13 31L12 31L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 29L13 29L13 31L12 31L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 28L14 28L13 31L12 31L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 27L15 27L15 28L13 29L13 31L12 31L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 26L15 26L15 28L14 28L13 31L12 31L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 24L16 24L15 28L14 28L13 31L12 31L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 26L24 26L24 24L28 24L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 22L17 22L15 28L14 28L13 31L12 31L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 26L24 26L24 22L28 22L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM12 18L12 20L18 20L18 22L17 22L15 28L14 28L13 31L12 31L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 26L24 26L24 20L28 20L28 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z', 'M15 11L25 11L25 15L30 15L30 16L31 16L31 46L30 46L30 47L10 47L10 46L9 46L9 16L10 16L10 15L15 15ZM19 18L19 20L18 20L18 22L17 22L15 28L14 28L13 31L12 31L12 36L16 36L16 44L21 44L21 42L22 42L22 40L23 40L25 34L26 34L27 31L28 31L28 26L24 26L24 18ZM20 23L21 23L21 29L25 29L25 30L24 30L23 34L21 35L21 37L20 37L20 39L19 39L19 33L15 33L15 32L16 32L17 28L19 27Z']
 
-def battery_icon(col, pct, charging=False):
-    # Android 13: baterai VERTIKAL pill, cap kecil di atas, isi dari bawah.
-    # Persen tampil di sampingnya lewat widget battery (showPercentage).
-    fillh = max(0, min(25, 25 * pct / 100))
-    bolt = (f'<path d="M26.5 15 L19.5 27 h4 L21.5 38 L29 25.5 h-4 Z" fill="{col}"/>'
-            if charging else "")
-    inner = "" if charging or fillh == 0 else (
-        f'<rect x="18.5" y="{39.5 - fillh:.1f}" width="11" height="{fillh:.1f}" rx="3.5" fill="{col}"/>')
-    return svg(f'<rect x="20.5" y="4" width="7" height="4.5" rx="2.25" fill="{col}"/>'
-               f'<rect x="15" y="9.5" width="18" height="34" rx="6" fill="none" stroke="{col}" stroke-width="3"/>'
-               f'{inner}{bolt}')
+def wifi_icon(col, level):
+    # Ikon wifi kiriman user: fan filled, band belum nyampe sinyal
+    # tampil 40% (alpha 102 di PNG aslinya), sisanya solid.
+    lvl = max(1, min(4, level)) if level else 1
+    full, active = USER_WIFI[lvl]
+    dim = "" if level else ' opacity="0.35"'
+    # kanvas asli 120, glyph 96x80 di (10,20); skala 0.36 -> 34.6x28.8
+    return svg(f'<g transform="translate(3.1 2.4) scale(0.36)"{dim}>'
+               f'<path d="{full}" fill="{col}" opacity="0.4"/>'
+               f'<path d="{active}" fill="{col}"/></g>')
+
+def battery_icon(col, pct, charging=False, bg="#FFFFFF"):
+    # Ikon baterai kiriman user: strip vertikal 20 frame level
+    # (frame 0..19 ~= 0..100%), filled, bolt cutout pas charging.
+    frame = max(0, min(19, round(pct / 100 * 19)))
+    d = (USER_CHARGE if charging else USER_BATT)[frame]
+    # glyph asli 22x36 di (9,11) dalam frame 40x60; skala 0.95
+    return svg(f'<g transform="translate(5 -3.6) scale(0.95)">'
+               f'<path d="{d}" fill="{col}" fill-rule="evenodd"/></g>')
 
 def launcher_icon(col):
     # Launcher ChromeOS: dot-grid 3x3 (ganti logo Apple sisa tema macOS)
@@ -80,6 +77,22 @@ def _simple_body(col, kind):
     if kind == "wired":
         return (f'<rect x="9" y="12" width="30" height="20" rx="4" fill="none" stroke="{col}" stroke-width="4"/>'
                    f'<path d="M17 39 h14 M24 32 v7" stroke="{col}" stroke-width="4" stroke-linecap="round"/>')
+    if kind == "clipboard":
+        return (f'<rect x="13" y="10" width="22" height="30" rx="4" fill="none" stroke="{col}" stroke-width="3.5"/>'
+                f'<rect x="19" y="5" width="10" height="8" rx="3" fill="{col}"/>'
+                f'<path d="M19 21 h10 M19 28 h10" stroke="{col}" stroke-width="3.5" stroke-linecap="round"/>')
+    if kind == "phone":
+        return (f'<rect x="16" y="6" width="16" height="36" rx="4" fill="none" stroke="{col}" stroke-width="3.5"/>'
+                f'<circle cx="24" cy="36" r="2.2" fill="{col}"/>')
+    if kind == "brightness":
+        rays = "".join(f'<path d="M24 4 v6 M24 38 v6 M4 24 h6 M38 24 h6 '
+                       f'M10 10 l4 4 M34 34 l4 4 M38 10 l-4 4 M14 34 l-4 4" '
+                       f'stroke="{col}" stroke-width="3.5" stroke-linecap="round"/>')
+        return rays + f'<circle cx="24" cy="24" r="8" fill="{col}"/>'
+    if kind == "drive":
+        return (f'<rect x="7" y="15" width="34" height="18" rx="4" fill="none" stroke="{col}" stroke-width="3.5"/>'
+                f'<circle cx="34" cy="24" r="2.4" fill="{col}"/>'
+                f'<path d="M13 24 h12" stroke="{col}" stroke-width="3.5" stroke-linecap="round"/>')
     if kind == "moon":
         return f'<path d="M38 30 A16 16 0 1 1 18 8 a13 13 0 0 0 20 22Z" fill="{col}"/>'
     return f'<circle cx="24" cy="24" r="10" fill="{col}"/>'
@@ -107,9 +120,10 @@ def icon_theme(theme, glyph, inherit):
     w(os.path.join(st, "network-wireless-offline.svg"), wifi_icon(glyph, 0))
     w(os.path.join(st, "network-wired.svg"), simple_icon(glyph, "wired"))
     w(os.path.join(st, "network-wired-activated.svg"), simple_icon(glyph, "wired"))
+    bg = "#FFFFFF" if glyph == "#111114" else "#16161C"
     for pct in range(0, 101, 10):
-        w(os.path.join(st, f"battery-{pct:03d}.svg"), battery_icon(glyph, pct))
-        w(os.path.join(st, f"battery-{pct:03d}-charging.svg"), battery_icon(glyph, pct, True))
+        w(os.path.join(st, f"battery-{pct:03d}.svg"), battery_icon(glyph, pct, bg=bg))
+        w(os.path.join(st, f"battery-{pct:03d}-charging.svg"), battery_icon(glyph, pct, True, bg))
     for n, p in [("battery-full", 100), ("battery-good", 80), ("battery-low", 20),
                  ("battery-caution", 10), ("battery-empty", 0), ("battery-missing", 0)]:
         w(os.path.join(st, n + ".svg"), battery_icon(glyph, p))
@@ -122,6 +136,12 @@ def icon_theme(theme, glyph, inherit):
     w(os.path.join(st, "bluetooth-disabled.svg"), simple_icon(glyph, "bluetooth"))
     for n in ("notifications", "notification", "preferences-system-notifications"):
         w(os.path.join(st, n + ".svg"), simple_icon(glyph, "bell"))
+    for n in ("klipper", "clipboard", "edit-paste"):
+        w(os.path.join(st, n + ".svg"), simple_icon(glyph, "clipboard"))
+    w(os.path.join(st, "kdeconnect.svg"), simple_icon(glyph, "phone"))
+    w(os.path.join(st, "device-notifier.svg"), simple_icon(glyph, "drive"))
+    for n in ("brightness-high", "brightness-low", "display-brightness", "brightness"):
+        w(os.path.join(st, n + ".svg"), simple_icon(glyph, "brightness"))
     w(os.path.join(st, "night-light.svg"), simple_icon(glyph, "moon"))
     w(os.path.join(st, "redshift-status-on.svg"), simple_icon(glyph, "moon"))
 
@@ -180,36 +200,16 @@ def upstream_icons(theme, variant, glyph):
     def put(name, fname, gid, bolt=False):
         out = extract_icon(up, fname, gid, glyph, bolt)
         if out: w(os.path.join(st, name + ".svg"), out)
-    for lvl in (0, 20, 40, 60, 80, 100):
-        put(f"network-wireless-connected-{lvl:02d}" if lvl < 100 else "network-wireless-connected-100",
-            "network.svg", f"network-wireless-connected-{lvl:02d}" if lvl < 100 else "network-wireless-connected-100")
-    for alias, lvl in [("network-wireless-connected-25", 20), ("network-wireless-connected-50", 60),
-                       ("network-wireless-connected-75", 80),
-                       ("network-wireless-signal-none", 0), ("network-wireless-signal-weak", 20),
-                       ("network-wireless-signal-ok", 40), ("network-wireless-signal-good", 80),
-                       ("network-wireless-signal-excellent", 100), ("network-wireless", 100)]:
-        put(alias, "network.svg", f"network-wireless-connected-{lvl:02d}" if lvl < 100 else "network-wireless-connected-100")
-    put("network-wireless-on", "network.svg", "network-wireless-on")
-    put("network-wireless-offline", "network.svg", "network-wireless-disconnected")
     put("network-wired", "network.svg", "network-wired")
     put("network-wired-activated", "network.svg", "network-wired-activated")
     put("bluetooth", "network.svg", "network-bluetooth-activated")
     put("bluetooth-active", "network.svg", "network-bluetooth-activated")
     put("bluetooth-paired", "network.svg", "network-bluetooth-activated")
-    for pct in range(0, 101, 10):
-        put(f"battery-{pct:03d}", "battery.svg", f"Fill{pct}")
-        put(f"battery-{pct:03d}-charging", "battery.svg", f"Fill{pct}", bolt=True)
-    for alias, pct in [("battery-full", 100), ("battery-good", 80), ("battery-low", 20),
-                       ("battery-caution", 10), ("battery-empty", 0), ("battery-missing", 0)]:
-        put(alias, "battery.svg", f"Fill{pct}")
-    for lvl in ("high", "medium", "low", "muted"):
-        put(f"audio-volume-{lvl}", "audio.svg", f"audio-volume-{lvl}")
-    put("audio-volume", "audio.svg", "audio-volume-high")
-    for alias in ("notifications", "notification", "preferences-system-notifications"):
-        put(alias, "notification.svg", "notification-inactive")
-    put("klipper", "klipper.svg", "klipper")
-    put("kdeconnect", "kdeconnect.svg", "kdeconnect")
-    put("device-notifier", "device.svg", "device-notifier")
+    # Wifi/baterai: ikon kiriman user di icon_theme() (jangan ditimpa
+    # upstream). Volume/clipboard/notifikasi/kdeconnect/device: ikon
+    # custom bersih di icon_theme(). Ekstrak upstream-nya rusak: grup
+    # baterai transform-nya bikin blob hitam, klipper koordinatnya di
+    # luar viewBox (kepotong), audio/notif geometrinya berantakan.
 
 # ---------- Plasma Style (desktoptheme) ----------
 def frame_svg(fill, stroke="none", radius=14, margin=6):
@@ -253,13 +253,20 @@ def panel_background_svg(fill):
     return svg(frame("") + frame("south-"), "0 0 72 72")
 
 def tasks_svg(t):
+    # App aktif/berjalan: TITIK di bawah ikon (bukan garis lurus).
+    # Titik ditaruh di slice bottom sebagai ellipse rx gede, soalnya
+    # slice bottom di-stretch horizontal Plasma; hasil rendernya bulat.
     groups = ""
-    for state, fill in [("normal", "none"), ("hover", t["hover"]), ("focus", t["hover"]),
-                        ("attention", t["hover"]), ("minimized", "none")]:
-        groups += (f'<g id="{state}-center"><rect x="16" y="16" width="32" height="32" rx="11" fill="{fill}"/></g>'
-                   f'<g id="{state}-top"/><g id="{state}-bottom"/><g id="{state}-left"/><g id="{state}-right"/>'
-                   f'<g id="{state}-topleft"/><g id="{state}-topright"/><g id="{state}-bottomleft"/>'
-                   f'<g id="{state}-bottomright"/>')
+    for state, fill, dot in [("normal", "none", t["muted"]),
+                             ("hover", t["hover"], t["muted"]),
+                             ("focus", t["hover"], t["text"]),
+                             ("attention", t["hover"], t["text"]),
+                             ("minimized", "none", t["muted"])]:
+        groups += (f'<g id="{state}-center"><rect x="8" y="6" width="48" height="44" rx="13" fill="{fill}"/></g>'
+                   f'<g id="{state}-top"/><g id="{state}-left"/><g id="{state}-right"/>'
+                   f'<g id="{state}-topleft"/><g id="{state}-topright"/>'
+                   f'<g id="{state}-bottom"><ellipse cx="32" cy="57" rx="6" ry="3.4" fill="{dot}"/></g>'
+                   f'<g id="{state}-bottomleft"/><g id="{state}-bottomright"/>')
     return svg(groups, "0 0 64 64")
 
 def plasma_style(t):
@@ -269,7 +276,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.0.0", "Category": "Plasma Theme"},
+                    "Version": "2.2.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), panel_background_svg(t["panel"]))
@@ -395,17 +402,18 @@ tray.currentConfigGroup = ["General"];
 tray.writeConfig("scaleIconsToFit", false);
 tray.writeConfig("iconSpacing", 2);
 tray.writeConfig("hiddenItems", ["org.kde.plasma.battery"]);
+tray.writeConfig("showAllItems", true);
 var battery = panel.addWidget("org.kde.plasma.battery");
 battery.currentConfigGroup = ["General"];
 battery.writeConfig("showPercentage", true);
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("showDate", true);
+clock.writeConfig("showDate", false);
 clock.writeConfig("dateFormat", "custom");
 clock.writeConfig("customDateFormat", "MMM d");
 clock.writeConfig("autoFontAndSize", false);
 clock.writeConfig("fontFamily", "Inter");
-clock.writeConfig("fontSize", 9);
+clock.writeConfig("fontSize", 10);
 clock.writeConfig("fontWeight", 500);
 clock.writeConfig("boldText", false);
 """
@@ -418,7 +426,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.0.0", "Category": "Global Theme"},
+                    "Version": "2.2.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     up = "ChromeOS-light" if t["name"] == "Light" else "ChromeOS"  # vinceliuice
     scheme = "ChromeOS" + t["name"]               # ChromeOSLight/Dark
@@ -462,6 +470,9 @@ def main():
                      ("Kvantum", "Kvantum")]:
         shutil.copytree(os.path.join(uf, src), os.path.join(SHARE, dst),
                         dirs_exist_ok=True)
+    for t, up in [(LIGHT, "ChromeOS-light"), (DARK, "ChromeOS")]:
+        w(os.path.join(SHARE, "plasma", "desktoptheme", up,
+                       "widgets", "tasks.svg"), tasks_svg(t))
     n = sum(len(f) for _, _, f in os.walk(SHARE))
     print(f"generated {n} files under share/")
 

@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><defs><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#F5F5F7}.ColorScheme-Highlight{color:#F5F5F7}.ColorScheme-NegativeText{color:#da4453}</style></defs><g transform="translate(-216 -104)"><g xmlns="http://www.w3.org/2000/svg" id="network-wireless-connected-100" transform="translate(-97.000033,133)">
-    <rect id="rect95" x="313" y="-29" width="22" height="22" opacity="0" />
-    <path id="path97" class="ColorScheme-Text" d="m 324,-24 c -3.0703,0 -5.7078,1.2555 -8,3 l 8,9 8,-9 c -2.2834,-1.7252 -4.9532,-3 -8,-3 z" fill="currentColor" />
-  </g>
-  </g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g transform="translate(3.1 2.4) scale(0.36)"><path d="M48 20L68 20L80 23L94 30L106 41L92 60L69 86L69 88L59 98L59 100L56 99L43 81L10 43L10 41L22 30L36 23Z" fill="#F5F5F7" opacity="0.4"/><path d="M53 20L63 20L81 24L93 30L105 40L103 46L93 56L93 58L59 99L55 97L55 95L50 91L46 84L10 42L23 30L35 24Z" fill="#F5F5F7"/></g></svg>

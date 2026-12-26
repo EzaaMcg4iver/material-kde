@@ -1,7 +1,11 @@
 # Material KDE — Becca ChromeOS
 
 Tema KDE Plasma 6.8.4 gaya ChromeOS/Android Material, dibuat Becca Labs.
-**v2.0.0: adaptasi full [vinceliuice/ChromeOS-kde](https://github.com/vinceliuice/ChromeOS-kde)**
+**v2.2.0: ikon wifi+baterai kiriman user** (zip `stat_sys_*`
+Android, ditrace jadi SVG + di-recolor ngikut tema; baterai vertikal
+filled persis di kanan Wi-Fi + persen, panah tray ora di antara
+wifi-baterai, app aktif indikator titik di bawah ikon, jam satu baris
+Inter 10 Medium). Basisnya adaptasi full [vinceliuice/ChromeOS-kde](https://github.com/vinceliuice/ChromeOS-kde)**
 (Plasma Style, Aurorae, Colors, Look-and-Feel, Kvantum — folder
 `upstream-full/`, GNU GPL v3, lihat `LICENSE-GPL-3.0.txt` + `upstream-full/AUTHORS`)
 dipadukan shelf/layout + ikon tray Becca Labs.
@@ -31,7 +35,7 @@ Installer bersihin cache ikon/Plasma biar ikon baru langsung kepake. — wifi fa
 - **Global theme (Look and Feel)** + layout shelf: launcher kiri
   (Application Dashboard: grid app + search di atas, gaya ChromeOS),
   ikon app tengah, kanan system tray (wifi/volume/bluetooth) + baterai
-  vertikal + persen + tanggal/jam.
+  vertikal user + persen + jam satu baris.
 
 ## Install
 
@@ -60,8 +64,8 @@ bash install.sh light
 ```
 
 Tanpa `--layout` panel ora direset; installer tetap bikin sudut atas
-dock melengkung (panel bawah di-inset 10px kiri/kanan), tanggal+jam kecil
-(Inter 9, ora auto ngikut tinggi panel), ikon tray wifi/baterai/volume
+dock melengkung (panel bawah di-inset 10px kiri/kanan), jam satu baris kecil
+(Inter 10, ora auto ngikut tinggi panel), ikon tray wifi/baterai/volume
 lebih gede, search launcher ora kepotong, tile select launcher lebih
 kecil + abu ringan, ikon launcher diganti dot-grid ChromeOS.
 Persen baterai di samping ikon baterai vertikal tampil sesudah

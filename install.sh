@@ -81,12 +81,12 @@ for (var i = 0; i < panels().length; i++) {
     var w = ws[j];
     if (w.type === "org.kde.plasma.digitalclock") {
       w.currentConfigGroup = ["Appearance"];
-      w.writeConfig("showDate", true);
+      w.writeConfig("showDate", false);
       w.writeConfig("dateFormat", "custom");
       w.writeConfig("customDateFormat", "MMM d");
       w.writeConfig("autoFontAndSize", false);
       w.writeConfig("fontFamily", "Inter");
-      w.writeConfig("fontSize", 9);
+      w.writeConfig("fontSize", 10);
       w.writeConfig("fontWeight", 500);
       w.writeConfig("boldText", false);
     }
@@ -94,10 +94,19 @@ for (var i = 0; i < panels().length; i++) {
       w.currentConfigGroup = ["General"];
       w.writeConfig("icon", "becca-launcher");
     }
+    if (w.type === "org.kde.plasma.battery") {
+      w.currentConfigGroup = ["General"];
+      w.writeConfig("showPercentage", true);
+    }
     if (w.type === "org.kde.plasma.systemtray") {
       w.currentConfigGroup = ["General"];
       w.writeConfig("scaleIconsToFit", false);
       w.writeConfig("iconSpacing", 2);
+      // Semua item tampil = ora ada panah ^ di antara wifi-baterai;
+      // baterai disembunyiin dari tray, yang tampil widget standalone
+      // persis di kanan tray (samping wifi) + persen.
+      w.writeConfig("showAllItems", true);
+      w.writeConfig("hiddenItems", ["org.kde.plasma.battery"]);
     }
   }
 }' >/dev/null 2>&1 || true
