@@ -1,6 +1,10 @@
 # Material KDE — Becca ChromeOS
 
-Tema KDE Plasma 6 gaya ChromeOS/Android Material, dibuat Becca Labs.
+Tema KDE Plasma 6.8.4 gaya ChromeOS/Android Material, dibuat Becca Labs.
+**v2.0.0: adaptasi full [vinceliuice/ChromeOS-kde](https://github.com/vinceliuice/ChromeOS-kde)**
+(Plasma Style, Aurorae, Colors, Look-and-Feel, Kvantum — folder
+`upstream-full/`, GNU GPL v3, lihat `LICENSE-GPL-3.0.txt` + `upstream-full/AUTHORS`)
+dipadukan shelf/layout + ikon tray Becca Labs.
 Fokus **Light** (shelf putih gaya ChromeOS), mono. Dark tetap tersedia
 sebagai opsi. Inter disarankan sebagai font sistem.
 
@@ -15,8 +19,10 @@ sebagai opsi. Inter disarankan sebagai font sistem.
 - **Ikon status tray** (wifi/sinyal, baterai, volume, notifikasi, device,
   KDE Connect, clipboard) diambil dari
   [vinceliuice/ChromeOS-kde](https://github.com/vinceliuice/ChromeOS-kde)
-  (folder `upstream/`, dipasang ke Plasma Style `icons/`). Ikon status
-  tema ikon (fallback) gaya Android 13 — wifi fan solid, baterai vertikal
+  (folder `upstream/` + `upstream-full/`). Ikon tray diekstrak ke tema ikon
+dengan nama persis permintaan Plasma 6 (`network-wireless-connected-100`,
+`battery-070-charging`, dll) — tray ora ngambil dari Plasma Style `icons/`.
+Installer bersihin cache ikon/Plasma biar ikon baru langsung kepake. — wifi fan solid, baterai vertikal
   pill + persen di sampingnya, volume, bluetooth, notifikasi. Launcher
   dot-grid 3x3 gaya ChromeOS. Ikon app lain mewarisi Colloid-Grey
   (fallback Breeze).

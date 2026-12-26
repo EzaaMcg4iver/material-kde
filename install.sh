@@ -10,8 +10,10 @@ VARIANT="${1:-light}"
 LAYOUT=0
 for arg in "$@"; do [ "$arg" = "--layout" ] && LAYOUT=1; done
 case "$VARIANT" in
-  light) NAME="BeccaChromeOSLight"; LNF="org.beccalabs.chromeos.light" ;;
-  dark)  NAME="BeccaChromeOSDark";  LNF="org.beccalabs.chromeos.dark" ;;
+  light) NAME="BeccaChromeOSLight"; LNF="org.beccalabs.chromeos.light"
+         UP="ChromeOS-light"; AUR="ChromeOS-light"; SCHEME="ChromeOSLight" ;;
+  dark)  NAME="BeccaChromeOSDark";  LNF="org.beccalabs.chromeos.dark"
+         UP="ChromeOS"; AUR="ChromeOS-dark"; SCHEME="ChromeOSDark" ;;
   *) echo "Varian ora dikenal: $VARIANT (pilih dark atau light)"; exit 1 ;;
 esac
 
@@ -35,13 +37,19 @@ cp -a share/. "$DATA/"
 
 apply() { command -v "$1" >/dev/null 2>&1 && "$@" || echo "   (lewati, $1 ora ada)"; }
 echo "==> Terapkan $NAME"
-apply plasma-apply-colorscheme "$NAME"
-apply plasma-apply-desktoptheme "$NAME"
+apply plasma-apply-colorscheme "$SCHEME"
+apply plasma-apply-desktoptheme "$UP"
 if command -v kwriteconfig6 >/dev/null 2>&1; then
   kwriteconfig6 --file kdeglobals --group Icons --key Theme "$NAME"
   kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
-  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "__aurorae__svg__$NAME"
-  kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$NAME"
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "__aurorae__svg__$AUR"
+  kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$SCHEME"
+  # Kvantum kalo terinstall: pakai tema ChromeOS upstream
+  if command -v kvantummanager >/dev/null 2>&1; then
+    kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle kvantum
+    mkdir -p "$CONF/Kvantum"
+    printf '[General]\ntheme=%s\n' "$UP" > "$CONF/Kvantum/kvantum.kvconfig"
+  fi
 fi
 if [ "$LAYOUT" = "1" ]; then
   echo "==> Reset panel jadi shelf ChromeOS"
@@ -96,6 +104,11 @@ for (var i = 0; i < panels().length; i++) {
 fi
 
 command -v qdbus6 >/dev/null 2>&1 && qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+
+echo "==> Bersihin cache ikon/Plasma (biar ikon tray baru kepake)"
+rm -f "$HOME/.cache/icon-cache.kcache" "$HOME/.cache/plasma_theme_"*.kcache \
+      "$HOME/.cache/plasma-svgelements-"* 2>/dev/null || true
+command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
 
 echo "==> Restart plasmashell"
 if command -v kquitapp6 >/dev/null 2>&1; then

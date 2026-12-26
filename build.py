@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate tema KDE ChromeOS Material (Plasma 6) — Becca Labs.
 Semua aset SVG/INI digenerate dari sini biar gampang dirawat."""
-import json, math, os, shutil
+import json, math, os, re, shutil
+import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SHARE = os.path.join(ROOT, "share")
 
@@ -124,6 +125,92 @@ def icon_theme(theme, glyph, inherit):
     w(os.path.join(st, "night-light.svg"), simple_icon(glyph, "moon"))
     w(os.path.join(st, "redshift-status-on.svg"), simple_icon(glyph, "moon"))
 
+
+# ---------- ekstrak ikon upstream ke icon theme ----------
+# Tray Plasma 6 ngambil ikon dari ICON THEME (nama network-wireless-
+# connected-100, battery-070-charging, dst), BUKAN dari desktoptheme
+# icons/*.svg (itu cuma element-id buat plasmoid lama). Makanya ikon
+# ChromeOS-kde yang cuma ditaruh di desktoptheme ora pernah kepake di
+# tray: yang tampil tetap ikon custom lama di icon theme. Di sini tiap
+# <g id=...> upstream diekstrak jadi file SVG standalone di icon theme
+# dengan nama persis yang diminta applet tray.
+NS = "{http://www.w3.org/2000/svg}"
+ET.register_namespace("", "http://www.w3.org/2000/svg")
+ET.register_namespace("inkscape", "http://www.inkscape.org/namespaces/inkscape")
+ET.register_namespace("sodipodi", "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd")
+
+def _xform(t):
+    """(scale, tx, ty) dari transform translate/matrix sederhana."""
+    if not t: return 1.0, 0.0, 0.0
+    m = re.search(r"matrix\(([\d.,\s-]+)\)", t)
+    if m:
+        v = [float(x) for x in re.split(r"[,\s]+", m.group(1).strip())]
+        return v[0], v[4], v[5]
+    m = re.search(r"translate\(([\d.,\s-]+)\)", t)
+    if m:
+        v = [float(x) for x in re.split(r"[,\s]+", m.group(1).strip())]
+        return 1.0, v[0], (v[1] if len(v) > 1 else 0.0)
+    return 1.0, 0.0, 0.0
+
+def extract_icon(variant_dir, fname, gid, glyph, bolt=False):
+    root = ET.parse(os.path.join(variant_dir, fname)).getroot()
+    grp = next((e for e in root.iter(NS + "g") if e.attrib.get("id") == gid), None)
+    if grp is None: return None
+    # rect tak-terlihat 22x22 = penanda kotak ikon di dalam grup
+    rect = next((e for e in grp.iter(NS + "rect")
+                 if e.attrib.get("width") == "22" and e.attrib.get("height") == "22"), None)
+    scale, tx, ty = _xform(grp.attrib.get("transform"))
+    rx = float(rect.attrib.get("x", 0)) if rect is not None else 0.0
+    ry = float(rect.attrib.get("y", 0)) if rect is not None else 0.0
+    ox, oy = scale * rx + tx, scale * ry + ty
+    size = 22 * scale
+    style = (f'<defs><style id="current-color-scheme" type="text/css">'
+             f'.ColorScheme-Text{{color:{glyph}}}.ColorScheme-Highlight{{color:{glyph}}}'
+             f'.ColorScheme-NegativeText{{color:#da4453}}</style></defs>')
+    bolt_svg = (f'<path d="M{size*0.58:.1f} {size*0.18:.1f} L{size*0.36:.1f} {size*0.55:.1f} '
+                f'h{size*0.13:.1f} L{size*0.42:.1f} {size*0.86:.1f} L{size*0.68:.1f} {size*0.46:.1f} '
+                f'h-{size*0.13:.1f} Z" fill="{glyph}"/>') if bolt else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size:g} {size:g}">'
+            f'{style}<g transform="translate({-ox:g} {-oy:g})">'
+            f'{ET.tostring(grp, encoding="unicode")}</g>{bolt_svg}</svg>\n')
+
+def upstream_icons(theme, variant, glyph):
+    up = os.path.join(ROOT, "upstream", variant)
+    st = os.path.join(SHARE, "icons", theme, "scalable", "status")
+    def put(name, fname, gid, bolt=False):
+        out = extract_icon(up, fname, gid, glyph, bolt)
+        if out: w(os.path.join(st, name + ".svg"), out)
+    for lvl in (0, 20, 40, 60, 80, 100):
+        put(f"network-wireless-connected-{lvl:02d}" if lvl < 100 else "network-wireless-connected-100",
+            "network.svg", f"network-wireless-connected-{lvl:02d}" if lvl < 100 else "network-wireless-connected-100")
+    for alias, lvl in [("network-wireless-connected-25", 20), ("network-wireless-connected-50", 60),
+                       ("network-wireless-connected-75", 80),
+                       ("network-wireless-signal-none", 0), ("network-wireless-signal-weak", 20),
+                       ("network-wireless-signal-ok", 40), ("network-wireless-signal-good", 80),
+                       ("network-wireless-signal-excellent", 100), ("network-wireless", 100)]:
+        put(alias, "network.svg", f"network-wireless-connected-{lvl:02d}" if lvl < 100 else "network-wireless-connected-100")
+    put("network-wireless-on", "network.svg", "network-wireless-on")
+    put("network-wireless-offline", "network.svg", "network-wireless-disconnected")
+    put("network-wired", "network.svg", "network-wired")
+    put("network-wired-activated", "network.svg", "network-wired-activated")
+    put("bluetooth", "network.svg", "network-bluetooth-activated")
+    put("bluetooth-active", "network.svg", "network-bluetooth-activated")
+    put("bluetooth-paired", "network.svg", "network-bluetooth-activated")
+    for pct in range(0, 101, 10):
+        put(f"battery-{pct:03d}", "battery.svg", f"Fill{pct}")
+        put(f"battery-{pct:03d}-charging", "battery.svg", f"Fill{pct}", bolt=True)
+    for alias, pct in [("battery-full", 100), ("battery-good", 80), ("battery-low", 20),
+                       ("battery-caution", 10), ("battery-empty", 0), ("battery-missing", 0)]:
+        put(alias, "battery.svg", f"Fill{pct}")
+    for lvl in ("high", "medium", "low", "muted"):
+        put(f"audio-volume-{lvl}", "audio.svg", f"audio-volume-{lvl}")
+    put("audio-volume", "audio.svg", "audio-volume-high")
+    for alias in ("notifications", "notification", "preferences-system-notifications"):
+        put(alias, "notification.svg", "notification-inactive")
+    put("klipper", "klipper.svg", "klipper")
+    put("kdeconnect", "kdeconnect.svg", "kdeconnect")
+    put("device-notifier", "device.svg", "device-notifier")
+
 # ---------- Plasma Style (desktoptheme) ----------
 def frame_svg(fill, stroke="none", radius=14, margin=6):
     # Frame 9-slice Plasma: center + tepi + sudut + hint margin
@@ -182,7 +269,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.7.0", "Category": "Plasma Theme"},
+                    "Version": "2.0.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), panel_background_svg(t["panel"]))
@@ -331,15 +418,18 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.7.0", "Category": "Global Theme"},
+                    "Version": "2.0.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
+    up = "ChromeOS-light" if t["name"] == "Light" else "ChromeOS"  # vinceliuice
+    scheme = "ChromeOS" + t["name"]               # ChromeOSLight/Dark
     w(os.path.join(base, "contents", "defaults"),
-      "[kdeglobals][General]\nColorScheme=" + name + "\n\n"
+      "[kdeglobals][General]\nColorScheme=" + scheme + "\n\n"
       "[kdeglobals][Icons]\nTheme=" + name + "\n\n"
       "[kdeglobals][KDE]\nwidgetStyle=Breeze\n\n"
-      "[plasmarc][Theme]\nname=" + name + "\n\n"
+      "[plasmarc][Theme]\nname=" + up + "\n\n"
       "[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.kwin.aurorae\n"
-      "theme=__aurorae__svg__" + name + "\n")
+      "ButtonsOnLeft=\nButtonsOnRight=IAX\n"
+      "theme=__aurorae__svg__ChromeOS-" + t["name"].lower() + "\n")
     w(os.path.join(base, "contents", "layouts", "org.kde.plasma.desktop-layout.js"), LAYOUT_JS)
 
 def main():
@@ -348,6 +438,7 @@ def main():
     for t, glyph, inherit in [(LIGHT, "#111114", "Colloid-Grey-Light"),
                               (DARK, "#F5F5F7", "Colloid-Grey-Dark")]:
         icon_theme("BeccaChromeOS" + t["name"], glyph, inherit)
+        upstream_icons("BeccaChromeOS" + t["name"], t["name"].lower(), glyph)
         plasma_style(t)
         # Ikon status tray dari vinceliuice/ChromeOS-kde (GPL-3.0, lihat README)
         up = os.path.join(ROOT, "upstream", t["name"].lower())
@@ -360,6 +451,17 @@ def main():
         lookandfeel(t)
         w(os.path.join(SHARE, "color-schemes", "BeccaChromeOS" + t["name"] + ".colors"),
           color_scheme(t))
+    # Adaptasi full vinceliuice/ChromeOS-kde (GPL-3.0) buat Plasma 6.8.4:
+    # Plasma Style + Aurorae + Colors + Look-and-Feel + Kvantum + layout.
+    uf = os.path.join(ROOT, "upstream-full")
+    for src, dst in [("plasma/desktoptheme", "plasma/desktoptheme"),
+                     ("plasma/look-and-feel", "plasma/look-and-feel"),
+                     ("plasma/layout-templates", "plasma/layout-templates"),
+                     ("aurorae", "aurorae/themes"),
+                     ("color-schemes", "color-schemes"),
+                     ("Kvantum", "Kvantum")]:
+        shutil.copytree(os.path.join(uf, src), os.path.join(SHARE, dst),
+                        dirs_exist_ok=True)
     n = sum(len(f) for _, _, f in os.walk(SHARE))
     print(f"generated {n} files under share/")
 
