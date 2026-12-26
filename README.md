@@ -6,8 +6,9 @@ sebagai opsi. Inter disarankan sebagai font sistem.
 
 ## Isi
 
-- **Plasma Style** `BeccaChromeOSLight` / `BeccaChromeOSDark` — panel shelf
-  rounded, dialog/tooltip/button/lineedit pill Material.
+- **Plasma Style** `BeccaChromeOSLight` / `BeccaChromeOSDark` — dock/shelf
+  sudut atas kanan-kiri melengkung (radius 20, bawah nempel tepi layar,
+  inset 8px tiap sisi), dialog/tooltip/button/lineedit pill Material.
 - **Colors** `BeccaChromeOSLight` / `BeccaChromeOSDark` — skema warna mono:
   light `#FAFAFC/#FFFFFF/#F0F0F4`, dark `#0E0E12/#16161C/#1C1C22`.
 - **Ikon status** gaya Android 13 — wifi fan solid, baterai vertikal pill
@@ -45,7 +46,8 @@ git pull
 bash install.sh dark
 ```
 
-Tanpa `--layout` panel ora direset; installer tetap mengecilkan jam
+Tanpa `--layout` panel ora direset; installer tetap bikin sudut atas
+dock melengkung (panel bawah di-inset 8px kiri/kanan), mengecilkan jam
 (Inter 9, ora auto ngikut tinggi panel), ikon tray wifi/baterai/volume
 lebih gede, search launcher ora kepotong, tile select launcher lebih
 kecil + abu ringan, ikon launcher diganti dot-grid ChromeOS.

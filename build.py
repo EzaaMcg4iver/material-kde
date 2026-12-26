@@ -143,6 +143,29 @@ def frame_svg(fill, stroke="none", radius=14, margin=6):
         body += f'<rect x="0.5" y="0.5" width="{s-1}" height="{s-1}" rx="{radius}" fill="none" stroke="{stroke}"/>'
     return svg(body, f"0 0 {s} {s}")
 
+
+def panel_background_svg(fill):
+    # Dock/shelf: sudut ATAS kanan-kiri melengkung radius 20, bawah kotak
+    # nempel tepi bawah layar (gaya shelf ChromeOS). Frame default +
+    # prefix south- (panel bawah) biar Plasma milih frame ini.
+    # Catatan: panel ora boleh nempel tepi kiri/kanan layar, kalo nempel
+    # Plasma matiin border kiri/kanan dan sudut atas jadi kotak; makanya
+    # layout/installer ngasih inset 8px tiap sisi (lengthMode custom).
+    def frame(pre):
+        def r(i, x, y, wd, ht):
+            return f'<rect id="{pre}{i}" x="{x}" y="{y}" width="{wd}" height="{ht}" fill="{fill}"/>'
+        def hint(i, x, y, wd, ht):
+            return f'<rect id="{pre}hint-{i}-margin" x="{x}" y="{y}" width="{wd}" height="{ht}" fill="none"/>'
+        return (r("center", 20, 20, 24, 32) + r("top", 20, 0, 24, 20)
+                + r("bottom", 20, 52, 24, 12) + r("left", 0, 20, 20, 32)
+                + r("right", 44, 20, 20, 32)
+                + f'<path id="{pre}topleft" d="M0 20 A20 20 0 0 1 20 0 L20 20 Z" fill="{fill}"/>'
+                + f'<path id="{pre}topright" d="M44 0 A20 20 0 0 1 64 20 L44 20 Z" fill="{fill}"/>'
+                + r("bottomleft", 0, 52, 20, 12) + r("bottomright", 44, 52, 20, 12)
+                + hint("top", 0, 0, 64, 6) + hint("bottom", 0, 58, 64, 6)
+                + hint("left", 0, 0, 10, 64) + hint("right", 54, 0, 10, 64))
+    return svg(frame("") + frame("south-"), "0 0 64 64")
+
 def tasks_svg(t):
     groups = ""
     for state, fill in [("normal", "none"), ("hover", t["hover"]), ("focus", t["hover"]),
@@ -160,10 +183,10 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.4.0", "Category": "Plasma Theme"},
+                    "Version": "1.5.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
-    w(os.path.join(base, "widgets", "panel-background.svg"), frame_svg(t["panel"], radius=18, margin=8))
+    w(os.path.join(base, "widgets", "panel-background.svg"), panel_background_svg(t["panel"]))
     w(os.path.join(base, "widgets", "background.svg"), frame_svg(t["surface"], t["border"], 16, margin=12))
     w(os.path.join(base, "widgets", "tooltip.svg"), frame_svg(t["surface"], t["border"], 12))
     w(os.path.join(base, "widgets", "tasks.svg"), tasks_svg(t))
@@ -260,9 +283,16 @@ LAYOUT_JS = """// Shelf ChromeOS: launcher kiri, ikon app tengah, status+jam kan
 var panel = new Panel();
 panel.location = "bottom";
 panel.height = 46;
-try { panel.floating = true; } catch (e) {}
+// Sudut atas dock melengkung: panel dikasih inset 8px kiri/kanan biar
+// ora nempel tepi layar (kalo nempel, Plasma bikin sudutnya kotak).
+// Bawah tetap nempel tepi bawah, ora floating.
+try { panel.floating = false; } catch (e) {}
 try { panel.alignment = "center"; } catch (e) {}
-try { panel.lengthMode = "fill"; } catch (e) {}
+try {
+  var geo = screenGeometry(panel.screen);
+  panel.lengthMode = "custom";
+  panel.length = geo.width - 16;
+} catch (e) {}
 var kickoff = panel.addWidget("org.kde.plasma.kickoff");
 kickoff.currentConfigGroup = ["General"];
 kickoff.writeConfig("icon", "becca-launcher");
@@ -298,7 +328,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.4.0", "Category": "Global Theme"},
+                    "Version": "1.5.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "contents", "defaults"),
       "[kdeglobals][General]\nColorScheme=" + name + "\n\n"

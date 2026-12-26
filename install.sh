@@ -49,13 +49,25 @@ if [ "$LAYOUT" = "1" ]; then
 else
   apply plasma-apply-lookandfeel -a "$LNF"
 fi
-# Jam kecil + ikon tray gede di panel yang sudah ada (update tanpa --layout):
+# Panel yang sudah ada (update tanpa --layout): sudut atas dock melengkung
+# (inset kiri/kanan), jam kecil + ikon tray gede:
 # jam ChromeOS kecil (ora ngikut tinggi panel), glyph tray digedein di tema ikon.
 if command -v qdbus6 >/dev/null 2>&1; then
   qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
 for (var i = 0; i < panels().length; i++) {
   var panel = panels()[i];
   panel.height = 46;
+  // Sudut atas dock melengkung: inset 8px kiri/kanan biar ora nempel
+  // tepi layar (kalo nempel Plasma bikin sudut atas kotak), bawah nempel.
+  try {
+    if (panel.location === "bottom") {
+      panel.floating = false;
+      panel.alignment = "center";
+      var geo = screenGeometry(panel.screen);
+      panel.lengthMode = "custom";
+      panel.length = geo.width - 16;
+    }
+  } catch (e) {}
   var ws = panel.widgets();
   for (var j = 0; j < ws.length; j++) {
     var w = ws[j];

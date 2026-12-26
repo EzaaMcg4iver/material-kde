@@ -4,9 +4,16 @@
 var panel = new Panel();
 panel.location = "bottom";
 panel.height = 46;
-try { panel.floating = true; } catch (e) {}
+// Sudut atas dock melengkung: panel dikasih inset 8px kiri/kanan biar
+// ora nempel tepi layar (kalo nempel, Plasma bikin sudutnya kotak).
+// Bawah tetap nempel tepi bawah, ora floating.
+try { panel.floating = false; } catch (e) {}
 try { panel.alignment = "center"; } catch (e) {}
-try { panel.lengthMode = "fill"; } catch (e) {}
+try {
+  var geo = screenGeometry(panel.screen);
+  panel.lengthMode = "custom";
+  panel.length = geo.width - 16;
+} catch (e) {}
 var kickoff = panel.addWidget("org.kde.plasma.kickoff");
 kickoff.currentConfigGroup = ["General"];
 kickoff.writeConfig("icon", "becca-launcher");
