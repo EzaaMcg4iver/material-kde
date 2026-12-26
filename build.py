@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""Generate tema KDE ChromeOS Material (Plasma 6) — Becca Labs.
+Semua aset SVG/INI digenerate dari sini biar gampang dirawat."""
+import json, math, os, shutil
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SHARE = os.path.join(ROOT, "share")
+
+LIGHT = dict(name="Light", bg="#FAFAFC", surface="#FFFFFF", surface2="#F0F0F4",
+             border="#E4E4EA", text="#111114", muted="#5F6368", accent="#111114",
+             on_accent="#FFFFFF", panel="#FFFFFF", panel_text="#111114", hover="#E8EAED")
+DARK = dict(name="Dark", bg="#0E0E12", surface="#16161C", surface2="#1C1C22",
+            border="#2C2C35", text="#F5F5F7", muted="#9AA0A6", accent="#F5F5F7",
+            on_accent="#111114", panel="#16161C", panel_text="#F5F5F7", hover="#2C2C35")
+
+def w(path, content):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+
+def svg(body, vb="0 0 48 48"):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{body}</svg>\n'
+
+# ---------- ikon status gaya Android/ChromeOS ----------
+def wifi_icon(col, level):  # level 0..4 busur nyala
+    cx, cy = 24, 36
+    parts = [f'<circle cx="{cx}" cy="{cy}" r="3.2" fill="{col}"/>']
+    for i, r in enumerate((9, 16, 23)):
+        op = 1 if i < level else 0.22
+        a1, a2 = math.radians(225), math.radians(315)
+        x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
+        x2, y2 = cx + r * math.cos(a2), cy + r * math.sin(a2)
+        parts.append(f'<path d="M{x1:.1f} {y1:.1f} A{r} {r} 0 0 1 {x2:.1f} {y2:.1f}" fill="none" '
+                     f'stroke="{col}" stroke-width="4.6" stroke-linecap="round" opacity="{op}"/>')
+    return svg("".join(parts))
+
+def battery_icon(col, pct, charging=False):
+    fillw = max(0, min(26, 26 * pct / 100))
+    bolt = (f'<path d="M25 14 L17 27 h5.5 L20 36 L30 22 h-5.5 Z" fill="{col}"/>'
+            if charging else "")
+    inner = "" if charging else f'<rect x="8" y="18" width="{fillw:.1f}" height="12" rx="2.5" fill="{col}"/>'
+    return svg(f'<rect x="5" y="15" width="32" height="18" rx="5" fill="none" stroke="{col}" stroke-width="3"/>'
+               f'<path d="M40.5 20 v8 a4 4 0 0 0 0-8Z" fill="{col}"/>{inner}{bolt}')
+
+def volume_icon(col, level):  # 0 mute .. 3 high
+    parts = [f'<path d="M8 19 v10 h6 l10 8 V11 L14 19 Z" fill="{col}"/>']
+    if level == 0:
+        parts.append(f'<path d="M30 19 l10 10 M40 19 L30 29" stroke="{col}" stroke-width="4" stroke-linecap="round"/>')
+    for i, r in enumerate((7, 13)):
+        if i < level:
+            parts.append(f'<path d="M31 {24-r*0.7:.0f} A{r} {r} 0 0 1 31 {24+r*0.7:.0f}" fill="none" '
+                         f'stroke="{col}" stroke-width="4" stroke-linecap="round"/>')
+    return svg("".join(parts))
+
+def simple_icon(col, kind):
+    if kind == "bluetooth":
+        return svg(f'<path d="M24 6 v36 M24 6 l12 10 -12 8 12 8 -12 10 M24 24 L13 15 M24 24 L13 33" fill="none" '
+                   f'stroke="{col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
+    if kind == "bell":
+        return svg(f'<path d="M24 7 a13 13 0 0 1 13 13 c0 9 3 12 5 14 H6 c2-2 5-5 5-14 a13 13 0 0 1 13-13Z" fill="{col}"/>'
+                   f'<circle cx="24" cy="40" r="4" fill="{col}"/>')
+    if kind == "wired":
+        return svg(f'<rect x="9" y="12" width="30" height="20" rx="4" fill="none" stroke="{col}" stroke-width="4"/>'
+                   f'<path d="M17 39 h14 M24 32 v7" stroke="{col}" stroke-width="4" stroke-linecap="round"/>')
+    if kind == "moon":
+        return svg(f'<path d="M38 30 A16 16 0 1 1 18 8 a13 13 0 0 0 20 22Z" fill="{col}"/>')
+    return svg(f'<circle cx="24" cy="24" r="10" fill="{col}"/>')
+
+def icon_theme(theme, glyph, inherit):
+    base = os.path.join(SHARE, "icons", theme)
+    w(os.path.join(base, "index.theme"),
+      f"[Icon Theme]\nName={theme}\nComment=Ikon status ChromeOS Material (Becca Labs)\n"
+      f"Inherits={inherit},breeze,hicolor\nDirectories=scalable/status,scalable/devices,scalable/actions\n\n"
+      + "".join(f"[scalable/{d}]\nSize=48\nMinSize=16\nMaxSize=512\nType=Scalable\nContext={c}\n\n"
+                for d, c in (("status", "Status"), ("devices", "Devices"), ("actions", "Actions"))))
+    st = os.path.join(base, "scalable", "status")
+    for lvl, names in [(0, ["network-wireless-signal-none", "network-wireless-connected-00"]),
+                       (1, ["network-wireless-signal-weak", "network-wireless-connected-25"]),
+                       (2, ["network-wireless-signal-ok", "network-wireless-connected-50"]),
+                       (3, ["network-wireless-signal-good", "network-wireless-connected-75"]),
+                       (4, ["network-wireless-signal-excellent", "network-wireless-connected-100",
+                            "network-wireless", "network-wireless-on"])]:
+        for n in names:
+            w(os.path.join(st, n + ".svg"), wifi_icon(glyph, lvl))
+    w(os.path.join(st, "network-wireless-offline.svg"), wifi_icon(glyph, 0))
+    w(os.path.join(st, "network-wired.svg"), simple_icon(glyph, "wired"))
+    w(os.path.join(st, "network-wired-activated.svg"), simple_icon(glyph, "wired"))
+    for pct in range(0, 101, 10):
+        w(os.path.join(st, f"battery-{pct:03d}.svg"), battery_icon(glyph, pct))
+        w(os.path.join(st, f"battery-{pct:03d}-charging.svg"), battery_icon(glyph, pct, True))
+    for n, p in [("battery-full", 100), ("battery-good", 80), ("battery-low", 20),
+                 ("battery-caution", 10), ("battery-empty", 0), ("battery-missing", 0)]:
+        w(os.path.join(st, n + ".svg"), battery_icon(glyph, p))
+    for lvl, names in [(0, ["audio-volume-muted"]), (1, ["audio-volume-low"]),
+                       (2, ["audio-volume-medium"]), (3, ["audio-volume-high", "audio-volume"])]:
+        for n in names:
+            w(os.path.join(st, n + ".svg"), volume_icon(glyph, lvl))
+    for n in ("bluetooth-active", "bluetooth", "bluetooth-paired"):
+        w(os.path.join(st, n + ".svg"), simple_icon(glyph, "bluetooth"))
+    w(os.path.join(st, "bluetooth-disabled.svg"), simple_icon(glyph, "bluetooth"))
+    for n in ("notifications", "notification", "preferences-system-notifications"):
+        w(os.path.join(st, n + ".svg"), simple_icon(glyph, "bell"))
+    w(os.path.join(st, "night-light.svg"), simple_icon(glyph, "moon"))
+    w(os.path.join(st, "redshift-status-on.svg"), simple_icon(glyph, "moon"))
+
+# ---------- Plasma Style (desktoptheme) ----------
+def frame_svg(fill, stroke="none", radius=14):
+    # Frame 9-slice Plasma: center + tepi + sudut + hint margin
+    s = 64; m = radius
+    def rect(i, x, y, wd, ht, f):
+        return f'<rect id="{i}" x="{x}" y="{y}" width="{wd}" height="{ht}" fill="{f}"/>'
+    body = (rect("center", m, m, s-2*m, s-2*m, fill)
+            + rect("top", m, 0, s-2*m, m, fill) + rect("bottom", m, s-m, s-2*m, m, fill)
+            + rect("left", 0, m, m, s-2*m, fill) + rect("right", s-m, m, m, s-2*m, fill)
+            + f'<path id="topleft" d="M0 {m} A{m} {m} 0 0 1 {m} 0 L{m} {m} Z" fill="{fill}"/>'
+            + f'<path id="topright" d="M{s-m} 0 A{m} {m} 0 0 1 {s} {m} L{s-m} {m} Z" fill="{fill}"/>'
+            + f'<path id="bottomleft" d="M0 {s-m} L{m} {s-m} L{m} {s} A{m} {m} 0 0 1 0 {s-m} Z" fill="{fill}"/>'
+            + f'<path id="bottomright" d="M{s-m} {s-m} L{s} {s-m} A{m} {m} 0 0 1 {s-m} {s} Z" fill="{fill}"/>'
+            + rect("hint-top-margin", 0, 0, s, 6, "none") + rect("hint-bottom-margin", 0, s-6, s, 6, "none")
+            + rect("hint-left-margin", 0, 0, 6, s, "none") + rect("hint-right-margin", s-6, 0, 6, s, "none"))
+    if stroke != "none":
+        body += f'<rect x="0.5" y="0.5" width="{s-1}" height="{s-1}" rx="{radius}" fill="none" stroke="{stroke}"/>'
+    return svg(body, f"0 0 {s} {s}")
+
+def tasks_svg(t):
+    groups = ""
+    for state, fill in [("normal", "none"), ("hover", t["hover"]), ("focus", t["surface2"]),
+                        ("attention", t["hover"]), ("minimized", "none")]:
+        groups += (f'<g id="{state}-center"><rect x="14" y="14" width="36" height="36" rx="12" fill="{fill}"/></g>'
+                   f'<g id="{state}-top"/><g id="{state}-bottom"/><g id="{state}-left"/><g id="{state}-right"/>'
+                   f'<g id="{state}-topleft"/><g id="{state}-topright"/><g id="{state}-bottomleft"/>'
+                   f'<g id="{state}-bottomright"/>')
+    return svg(groups, "0 0 64 64")
+
+def plasma_style(t):
+    name = "BeccaChromeOS" + t["name"]
+    base = os.path.join(SHARE, "plasma", "desktoptheme", name)
+    w(os.path.join(base, "metadata.json"), json.dumps({
+        "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
+                    "Description": "Plasma Style ChromeOS Material (Becca Labs)",
+                    "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
+                    "Version": "1.0.0", "Category": "Plasma Theme"},
+        "X-Plasma-API": "5.0"}, indent=2) + "\n")
+    w(os.path.join(base, "colors"), color_scheme(t))
+    w(os.path.join(base, "widgets", "panel-background.svg"), frame_svg(t["panel"], radius=18))
+    w(os.path.join(base, "widgets", "background.svg"), frame_svg(t["surface"], t["border"], 16))
+    w(os.path.join(base, "widgets", "tooltip.svg"), frame_svg(t["surface"], t["border"], 12))
+    w(os.path.join(base, "widgets", "tasks.svg"), tasks_svg(t))
+    w(os.path.join(base, "widgets", "viewitem.svg"),
+      svg(f'<g id="hover-center"><rect x="8" y="8" width="48" height="48" rx="12" fill="{t["hover"]}"/></g>'
+          f'<g id="selected-center"><rect x="8" y="8" width="48" height="48" rx="12" fill="{t["accent"]}"/></g>'
+          f'<g id="selected-hover-center"><rect x="8" y="8" width="48" height="48" rx="12" fill="{t["accent"]}"/></g>',
+          "0 0 64 64"))
+    w(os.path.join(base, "dialogs", "background.svg"), frame_svg(t["surface"], t["border"], 20))
+    w(os.path.join(base, "widgets", "button.svg"),
+      svg(f'<g id="normal-center"><rect x="10" y="18" width="44" height="28" rx="14" fill="{t["surface2"]}"/></g>'
+          f'<g id="hover-center"><rect x="10" y="18" width="44" height="28" rx="14" fill="{t["hover"]}"/></g>'
+          f'<g id="pressed-center"><rect x="10" y="18" width="44" height="28" rx="14" fill="{t["accent"]}"/></g>'
+          f'<g id="focus-center"><rect x="10" y="18" width="44" height="28" rx="14" fill="none" stroke="{t["accent"]}"/></g>',
+          "0 0 64 64"))
+    w(os.path.join(base, "widgets", "lineedit.svg"),
+      svg(f'<g id="base-center"><rect x="6" y="16" width="52" height="32" rx="16" fill="{t["surface2"]}"/></g>'
+          f'<g id="focus-center"><rect x="6" y="16" width="52" height="32" rx="16" fill="{t["surface2"]}" '
+          f'stroke="{t["accent"]}"/></g>', "0 0 64 64"))
+
+# ---------- Colors ----------
+def rgb(h):
+    return ",".join(str(int(h[i:i+2], 16)) for i in (1, 3, 5))
+
+def color_scheme(t):
+    def section(name, bg, fg, sel_bg=None, sel_fg=None):
+        return (f"[{name}]\nBackgroundNormal={rgb(bg)}\nBackgroundAlternate={rgb(t['surface2'])}\n"
+                f"ForegroundNormal={rgb(fg)}\nForegroundInactive={rgb(t['muted'])}\n"
+                f"ForegroundActive={rgb(t['accent'])}\nForegroundLink={rgb(t['accent'])}\n"
+                f"ForegroundVisited={rgb(t['muted'])}\nForegroundNegative=218,68,83\n"
+                f"ForegroundNeutral=246,116,0\nForegroundPositive=39,174,96\n"
+                f"DecorationFocus={rgb(t['accent'])}\nDecorationHover={rgb(t['accent'])}\n\n")
+    out = ("[General]\nName=BeccaChromeOS" + t["name"] + "\nColorScheme=BeccaChromeOS" + t["name"]
+           + "\nshadeSortColumn=true\n\n[ColorEffects:Disabled]\nColor=" + rgb(t["muted"])
+           + "\nColorAmount=0\nColorEffect=0\nContrastAmount=0.65\nContrastEffect=1\n"
+             "IntensityAmount=0.1\nIntensityEffect=2\n\n[ColorEffects:Inactive]\nChangeSelectionColor=true\n"
+             "Color=" + rgb(t["surface2"]) + "\nColorAmount=0.025\nColorEffect=2\nContrastAmount=0.1\n"
+             "ContrastEffect=2\nEnable=false\nIntensityAmount=0\nIntensityEffect=0\n\n")
+    out += section("Colors:Button", t["surface2"], t["text"])
+    out += section("Colors:Complementary", t["panel"], t["panel_text"])
+    out += section("Colors:Header", t["surface"], t["text"])
+    out += section("Colors:Selection", t["accent"], t["on_accent"])
+    out += section("Colors:Tooltip", t["surface"], t["text"])
+    out += section("Colors:View", t["surface"], t["text"])
+    out += section("Colors:Window", t["bg"], t["text"])
+    out += ("[KDE]\ncontrast=4\n\n[WM]\nactiveBackground=" + rgb(t["surface"])
+            + "\nactiveForeground=" + rgb(t["text"]) + "\ninactiveBackground=" + rgb(t["bg"])
+            + "\ninactiveForeground=" + rgb(t["muted"]) + "\n")
+    return out
+
+# ---------- Aurorae window decoration (tombol Material kanan) ----------
+def aurorae(t):
+    name = "BeccaChromeOS" + t["name"]
+    base = os.path.join(SHARE, "aurorae", "themes", name)
+    w(os.path.join(base, name + "rc"),
+      "[General]\nActiveTextColor=" + t["text"] + "\nInactiveTextColor=" + t["muted"] + "\n"
+      "UseTextShadow=false\nAnimation=0\n\n[Layout]\nBorderBottom=10\nBorderLeft=10\nBorderRight=10\n"
+      "BorderTop=10\nTitleEdgeTop=6\nTitleEdgeBottom=6\nTitleEdgeLeft=14\nTitleEdgeRight=14\n"
+      "TitleHeight=30\nButtonHeight=30\nButtonWidth=38\nButtonSpacing=2\nTitleBorderLeft=14\n"
+      "TitleBorderRight=10\nExplicitButtonSpacer=0\nPaddingTop=0\nPaddingBottom=0\nPaddingRight=0\nPaddingLeft=0\n")
+    # dekorasi: permukaan rounded, titlebar menyatu
+    w(os.path.join(base, "decoration.svg"),
+      svg(f'<g id="decoration-center"><rect width="64" height="64" fill="{t["surface"]}"/></g>'
+          f'<g id="decoration-top"><rect width="64" height="16" fill="{t["surface"]}"/></g>'
+          f'<g id="decoration-bottom"><rect width="64" height="16" fill="{t["surface"]}"/></g>'
+          f'<g id="decoration-left"><rect width="16" height="64" fill="{t["surface"]}"/></g>'
+          f'<g id="decoration-right"><rect width="16" height="64" fill="{t["surface"]}"/></g>'
+          f'<g id="decoration-topleft"><path d="M0 16 A16 16 0 0 1 16 0 L16 16 Z" fill="{t["surface"]}"/></g>'
+          f'<g id="decoration-topright"><path d="M48 0 A16 16 0 0 1 64 16 L48 16 Z" fill="{t["surface"]}"/></g>'
+          f'<g id="decoration-bottomleft"><path d="M0 48 L16 48 L16 64 A16 16 0 0 1 0 48 Z" fill="{t["surface"]}"/></g>'
+          f'<g id="decoration-bottomright"><path d="M48 48 L64 48 A16 16 0 0 1 48 64 Z" fill="{t["surface"]}"/></g>',
+          "0 0 64 64"))
+    glyph = {
+        "minimize": f'<path d="M14 24 h20" stroke="{t["text"]}" stroke-width="3" stroke-linecap="round"/>',
+        "maximize": f'<rect x="15" y="15" width="18" height="18" rx="3" fill="none" stroke="{t["text"]}" stroke-width="3"/>',
+        "restore": f'<rect x="13" y="18" width="16" height="16" rx="3" fill="none" stroke="{t["text"]}" stroke-width="3"/>'
+                   f'<path d="M19 18 v-3 a3 3 0 0 1 3-3 h10 a3 3 0 0 1 3 3 v10 a3 3 0 0 1-3 3 h-3" fill="none" '
+                   f'stroke="{t["text"]}" stroke-width="3"/>',
+        "close": f'<path d="M16 16 L32 32 M32 16 L16 32" stroke="{t["text"]}" stroke-width="3" stroke-linecap="round"/>',
+    }
+    for btn, g in glyph.items():
+        states = ""
+        for state, bg in [("active", "none"), ("hover", t["hover"]), ("pressed", t["surface2"]),
+                          ("inactive", "none"), ("deactivated", "none")]:
+            op = ' opacity="0.45"' if state in ("inactive", "deactivated") else ""
+            states += (f'<g id="{state}-center"{op}><rect x="3" y="7" width="42" height="34" rx="17" '
+                       f'fill="{bg}"/><g transform="translate(0,0)">{g}</g></g>')
+        w(os.path.join(base, btn + ".svg"), svg(states, "0 0 48 48"))
+
+# ---------- Look and Feel (global theme) + layout shelf ----------
+LAYOUT_JS = """// Shelf ChromeOS: launcher kiri, ikon app tengah, status+jam kanan.
+// Catatan: pill status persis ChromeOS butuh plasmoid custom; di sini
+// system tray + jam berdampingan di kanan shelf (paling dekat bawaan KDE).
+var panel = new Panel();
+panel.location = "bottom";
+panel.height = 52;
+try { panel.floating = true; } catch (e) {}
+try { panel.alignment = "center"; } catch (e) {}
+try { panel.lengthMode = "fill"; } catch (e) {}
+panel.addWidget("org.kde.plasma.kickoff");
+panel.addWidget("org.kde.plasma.panelspacer");
+var tasks = panel.addWidget("org.kde.plasma.icontasks");
+tasks.currentConfigGroup = ["General"];
+tasks.writeConfig("launchers", "");
+tasks.writeConfig("iconSize", 2);
+panel.addWidget("org.kde.plasma.panelspacer");
+panel.addWidget("org.kde.plasma.systemtray");
+var clock = panel.addWidget("org.kde.plasma.digitalclock");
+clock.currentConfigGroup = ["Appearance"];
+clock.writeConfig("showDate", false);
+"""
+
+def lookandfeel(t):
+    name = "BeccaChromeOS" + t["name"]
+    base = os.path.join(SHARE, "plasma", "look-and-feel", "org.beccalabs.chromeos." + t["name"].lower())
+    w(os.path.join(base, "metadata.json"), json.dumps({
+        "KPlugin": {"Id": "org.beccalabs.chromeos." + t["name"].lower(),
+                    "Name": "Becca ChromeOS " + t["name"],
+                    "Description": "Tema global ChromeOS Material (Becca Labs)",
+                    "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
+                    "Version": "1.0.0", "Category": "Global Theme"},
+        "X-Plasma-API": "5.0"}, indent=2) + "\n")
+    w(os.path.join(base, "contents", "defaults"),
+      "[kdeglobals][General]\nColorScheme=" + name + "\n\n"
+      "[kdeglobals][Icons]\nTheme=" + name + "\n\n"
+      "[kdeglobals][KDE]\nwidgetStyle=Breeze\n\n"
+      "[plasmarc][Theme]\nname=" + name + "\n\n"
+      "[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.kwin.aurorae\n"
+      "theme=__aurorae__svg__" + name + "\n")
+    w(os.path.join(base, "contents", "layouts", "org.kde.plasma.desktop-layout.js"), LAYOUT_JS)
+
+def main():
+    if os.path.isdir(SHARE):
+        shutil.rmtree(SHARE)
+    for t, glyph, inherit in [(LIGHT, "#111114", "Colloid-Grey-Light"),
+                              (DARK, "#F5F5F7", "Colloid-Grey-Dark")]:
+        icon_theme("BeccaChromeOS" + t["name"], glyph, inherit)
+        plasma_style(t)
+        aurorae(t)
+        lookandfeel(t)
+        w(os.path.join(SHARE, "color-schemes", "BeccaChromeOS" + t["name"] + ".colors"),
+          color_scheme(t))
+    n = sum(len(f) for _, _, f in os.walk(SHARE))
+    print(f"generated {n} files under share/")
+
+if __name__ == "__main__":
+    main()

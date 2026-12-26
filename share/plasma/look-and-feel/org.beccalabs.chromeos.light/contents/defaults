@@ -1,0 +1,15 @@
+[kdeglobals][General]
+ColorScheme=BeccaChromeOSLight
+
+[kdeglobals][Icons]
+Theme=BeccaChromeOSLight
+
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[plasmarc][Theme]
+name=BeccaChromeOSLight
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__BeccaChromeOSLight

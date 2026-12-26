@@ -1,0 +1,27 @@
+[Icon Theme]
+Name=BeccaChromeOSDark
+Comment=Ikon status ChromeOS Material (Becca Labs)
+Inherits=Colloid-Grey-Dark,breeze,hicolor
+Directories=scalable/status,scalable/devices,scalable/actions
+
+[scalable/status]
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Status
+
+[scalable/devices]
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Devices
+
+[scalable/actions]
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Actions
+

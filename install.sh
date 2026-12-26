@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Install tema Becca ChromeOS Material untuk KDE Plasma 6.
+# Pemakaian: bash install.sh [light|dark] [--layout]
+#   --layout  sekalian reset panel jadi shelf ChromeOS (launcher kiri,
+#             ikon tengah, tray+jam kanan). Setting panel lama dibackup.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+VARIANT="${1:-light}"
+LAYOUT=0
+for arg in "$@"; do [ "$arg" = "--layout" ] && LAYOUT=1; done
+case "$VARIANT" in
+  light) NAME="BeccaChromeOSLight"; LNF="org.beccalabs.chromeos.light" ;;
+  dark)  NAME="BeccaChromeOSDark";  LNF="org.beccalabs.chromeos.dark" ;;
+  *) echo "Varian ora dikenal: $VARIANT (pilih light atau dark)"; exit 1 ;;
+esac
+
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+BACKUP_ROOT="$DATA/becca-chromeos-theme/backups"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+BACKUP="$BACKUP_ROOT/$STAMP"
+mkdir -p "$BACKUP"
+
+echo "==> Backup setting lama ke $BACKUP"
+for f in kdeglobals plasmarc kwinrc plasma-org.kde.plasma.desktop-appletsrc; do
+  [ -f "$CONF/$f" ] && cp -a "$CONF/$f" "$BACKUP/$f" || true
+done
+echo "$VARIANT" > "$BACKUP/variant"
+ln -sfn "$BACKUP" "$BACKUP_ROOT/latest"
+
+echo "==> Copy tema ke $DATA"
+mkdir -p "$DATA"
+cp -a share/. "$DATA/"
+
+apply() { command -v "$1" >/dev/null 2>&1 && "$@" || echo "   (lewati, $1 ora ada)"; }
+echo "==> Terapkan $NAME"
+apply plasma-apply-colorscheme "$NAME"
+apply plasma-apply-desktoptheme "$NAME"
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+  kwriteconfig6 --file kdeglobals --group Icons --key Theme "$NAME"
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "__aurorae__svg__$NAME"
+  kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$NAME"
+fi
+if [ "$LAYOUT" = "1" ]; then
+  echo "==> Reset panel jadi shelf ChromeOS"
+  apply plasma-apply-lookandfeel -a "$LNF" --resetLayout
+else
+  apply plasma-apply-lookandfeel -a "$LNF"
+fi
+command -v qdbus6 >/dev/null 2>&1 && qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+
+echo "==> Restart plasmashell"
+if command -v kquitapp6 >/dev/null 2>&1; then
+  kquitapp6 plasmashell >/dev/null 2>&1 || true
+  (kstart plasmashell >/dev/null 2>&1 &) || (plasmashell >/dev/null 2>&1 &)
+fi
+echo "Beres. Kalo tampilan belum berubah, logout/login sekali yak."
+echo "Balik ke tema lama: bash uninstall.sh"

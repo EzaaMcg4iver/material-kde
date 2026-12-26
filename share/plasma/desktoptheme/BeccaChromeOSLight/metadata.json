@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "BeccaChromeOSLight",
+    "Name": "Becca ChromeOS Light",
+    "Description": "Plasma Style ChromeOS Material (Becca Labs)",
+    "Authors": [
+      {
+        "Name": "Becca Labs"
+      }
+    ],
+    "License": "MIT",
+    "Version": "1.0.0",
+    "Category": "Plasma Theme"
+  },
+  "X-Plasma-API": "5.0"
+}
