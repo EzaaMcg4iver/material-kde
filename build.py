@@ -145,26 +145,25 @@ def frame_svg(fill, stroke="none", radius=14, margin=6):
 
 
 def panel_background_svg(fill):
-    # Dock/shelf: sudut ATAS kanan-kiri melengkung radius 20, bawah kotak
-    # nempel tepi bawah layar (gaya shelf ChromeOS). Frame default +
-    # prefix south- (panel bawah) biar Plasma milih frame ini.
-    # Catatan: panel ora boleh nempel tepi kiri/kanan layar, kalo nempel
-    # Plasma matiin border kiri/kanan dan sudut atas jadi kotak; makanya
-    # layout/installer ngasih inset 8px tiap sisi (lengthMode custom).
+    # Dock/shelf ChromeOS: sudut ATAS kanan-kiri melengkung radius 24,
+    # bawah kotak nempel tepi bawah layar. Frame default + prefix south-
+    # (panel bawah). Panel ora boleh nempel tepi kiri/kanan layar, kalo
+    # nempel Plasma matiin border kiri/kanan dan sudut atas jadi kotak;
+    # makanya layout/installer ngasih inset 10px tiap sisi.
     def frame(pre):
         def r(i, x, y, wd, ht):
             return f'<rect id="{pre}{i}" x="{x}" y="{y}" width="{wd}" height="{ht}" fill="{fill}"/>'
         def hint(i, x, y, wd, ht):
             return f'<rect id="{pre}hint-{i}-margin" x="{x}" y="{y}" width="{wd}" height="{ht}" fill="none"/>'
-        return (r("center", 20, 20, 24, 32) + r("top", 20, 0, 24, 20)
-                + r("bottom", 20, 52, 24, 12) + r("left", 0, 20, 20, 32)
-                + r("right", 44, 20, 20, 32)
-                + f'<path id="{pre}topleft" d="M0 20 A20 20 0 0 1 20 0 L20 20 Z" fill="{fill}"/>'
-                + f'<path id="{pre}topright" d="M44 0 A20 20 0 0 1 64 20 L44 20 Z" fill="{fill}"/>'
-                + r("bottomleft", 0, 52, 20, 12) + r("bottomright", 44, 52, 20, 12)
-                + hint("top", 0, 0, 64, 6) + hint("bottom", 0, 58, 64, 6)
-                + hint("left", 0, 0, 10, 64) + hint("right", 54, 0, 10, 64))
-    return svg(frame("") + frame("south-"), "0 0 64 64")
+        return (r("center", 24, 24, 24, 36) + r("top", 24, 0, 24, 24)
+                + r("bottom", 24, 60, 24, 12) + r("left", 0, 24, 24, 36)
+                + r("right", 48, 24, 24, 36)
+                + f'<path id="{pre}topleft" d="M0 24 A24 24 0 0 1 24 0 L24 24 Z" fill="{fill}"/>'
+                + f'<path id="{pre}topright" d="M48 0 A24 24 0 0 1 72 24 L48 24 Z" fill="{fill}"/>'
+                + r("bottomleft", 0, 60, 24, 12) + r("bottomright", 48, 60, 24, 12)
+                + hint("top", 0, 0, 72, 6) + hint("bottom", 0, 66, 72, 6)
+                + hint("left", 0, 0, 12, 72) + hint("right", 60, 0, 12, 72))
+    return svg(frame("") + frame("south-"), "0 0 72 72")
 
 def tasks_svg(t):
     groups = ""
@@ -183,19 +182,19 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.5.0", "Category": "Plasma Theme"},
+                    "Version": "1.6.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), panel_background_svg(t["panel"]))
-    w(os.path.join(base, "widgets", "background.svg"), frame_svg(t["surface"], t["border"], 16, margin=12))
-    w(os.path.join(base, "widgets", "tooltip.svg"), frame_svg(t["surface"], t["border"], 12))
+    w(os.path.join(base, "widgets", "background.svg"), frame_svg(t["surface"], t["border"], 24, margin=14))
+    w(os.path.join(base, "widgets", "tooltip.svg"), frame_svg(t["surface"], t["border"], 16))
     w(os.path.join(base, "widgets", "tasks.svg"), tasks_svg(t))
     w(os.path.join(base, "widgets", "viewitem.svg"),
-      svg(f'<g id="hover-center"><rect x="13" y="13" width="38" height="38" rx="13" fill="{t["surface2"]}"/></g>'
-          f'<g id="selected-center"><rect x="13" y="13" width="38" height="38" rx="13" fill="{t["hover"]}"/></g>'
-          f'<g id="selected-hover-center"><rect x="13" y="13" width="38" height="38" rx="13" fill="{t["hover"]}"/></g>',
+      svg(f'<g id="hover-center"><rect x="11" y="11" width="42" height="42" rx="16" fill="{t["surface2"]}"/></g>'
+          f'<g id="selected-center"><rect x="11" y="11" width="42" height="42" rx="16" fill="{t["hover"]}"/></g>'
+          f'<g id="selected-hover-center"><rect x="11" y="11" width="42" height="42" rx="16" fill="{t["hover"]}"/></g>',
           "0 0 64 64"))
-    w(os.path.join(base, "dialogs", "background.svg"), frame_svg(t["surface"], t["border"], 16, margin=14))
+    w(os.path.join(base, "dialogs", "background.svg"), frame_svg(t["surface"], t["border"], 28, margin=16))
     w(os.path.join(base, "widgets", "button.svg"),
       svg(f'<g id="normal-center"><rect x="2" y="12" width="60" height="40" rx="20" fill="{t["surface2"]}"/></g>'
           f'<g id="hover-center"><rect x="2" y="12" width="60" height="40" rx="20" fill="{t["hover"]}"/></g>'
@@ -283,7 +282,7 @@ LAYOUT_JS = """// Shelf ChromeOS: launcher kiri, ikon app tengah, status+jam kan
 var panel = new Panel();
 panel.location = "bottom";
 panel.height = 46;
-// Sudut atas dock melengkung: panel dikasih inset 8px kiri/kanan biar
+// Sudut atas dock melengkung: panel dikasih inset 10px kiri/kanan biar
 // ora nempel tepi layar (kalo nempel, Plasma bikin sudutnya kotak).
 // Bawah tetap nempel tepi bawah, ora floating.
 try { panel.floating = false; } catch (e) {}
@@ -291,9 +290,11 @@ try { panel.alignment = "center"; } catch (e) {}
 try {
   var geo = screenGeometry(panel.screen);
   panel.lengthMode = "custom";
-  panel.length = geo.width - 16;
+  panel.length = geo.width - 20;
 } catch (e) {}
-var kickoff = panel.addWidget("org.kde.plasma.kickoff");
+// Launcher gaya ChromeOS: Application Dashboard (grid app + search di
+// atas), bukan menu sidebar Kickoff.
+var kickoff = panel.addWidget("org.kde.plasma.kickerdash");
 kickoff.currentConfigGroup = ["General"];
 kickoff.writeConfig("icon", "becca-launcher");
 panel.addWidget("org.kde.plasma.panelspacer");
@@ -312,7 +313,9 @@ battery.currentConfigGroup = ["General"];
 battery.writeConfig("showPercentage", true);
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("showDate", false);
+clock.writeConfig("showDate", true);
+clock.writeConfig("dateFormat", "custom");
+clock.writeConfig("customDateFormat", "MMM d");
 clock.writeConfig("autoFontAndSize", false);
 clock.writeConfig("fontFamily", "Inter");
 clock.writeConfig("fontSize", 9);
@@ -328,7 +331,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.5.0", "Category": "Global Theme"},
+                    "Version": "1.6.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "contents", "defaults"),
       "[kdeglobals][General]\nColorScheme=" + name + "\n\n"

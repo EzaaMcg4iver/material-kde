@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Install tema Becca ChromeOS Material untuk KDE Plasma 6.
-# Pemakaian: bash install.sh [dark|light] [--layout]  (default: dark)
+# Pemakaian: bash install.sh [light|dark] [--layout]  (default: light)
 #   --layout  sekalian reset panel jadi shelf ChromeOS (launcher kiri,
 #             ikon tengah, tray+jam kanan). Setting panel lama dibackup.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VARIANT="${1:-dark}"
+VARIANT="${1:-light}"
 LAYOUT=0
 for arg in "$@"; do [ "$arg" = "--layout" ] && LAYOUT=1; done
 case "$VARIANT" in
@@ -57,7 +57,7 @@ if command -v qdbus6 >/dev/null 2>&1; then
 for (var i = 0; i < panels().length; i++) {
   var panel = panels()[i];
   panel.height = 46;
-  // Sudut atas dock melengkung: inset 8px kiri/kanan biar ora nempel
+  // Sudut atas dock melengkung: inset 10px kiri/kanan biar ora nempel
   // tepi layar (kalo nempel Plasma bikin sudut atas kotak), bawah nempel.
   try {
     if (panel.location === "bottom") {
@@ -65,7 +65,7 @@ for (var i = 0; i < panels().length; i++) {
       panel.alignment = "center";
       var geo = screenGeometry(panel.screen);
       panel.lengthMode = "custom";
-      panel.length = geo.width - 16;
+      panel.length = geo.width - 20;
     }
   } catch (e) {}
   var ws = panel.widgets();
@@ -73,14 +73,16 @@ for (var i = 0; i < panels().length; i++) {
     var w = ws[j];
     if (w.type === "org.kde.plasma.digitalclock") {
       w.currentConfigGroup = ["Appearance"];
-      w.writeConfig("showDate", false);
+      w.writeConfig("showDate", true);
+      w.writeConfig("dateFormat", "custom");
+      w.writeConfig("customDateFormat", "MMM d");
       w.writeConfig("autoFontAndSize", false);
       w.writeConfig("fontFamily", "Inter");
       w.writeConfig("fontSize", 9);
       w.writeConfig("fontWeight", 500);
       w.writeConfig("boldText", false);
     }
-    if (w.type === "org.kde.plasma.kickoff") {
+    if (w.type === "org.kde.plasma.kickoff" || w.type === "org.kde.plasma.kickerdash" || w.type === "org.kde.plasma.kicker") {
       w.currentConfigGroup = ["General"];
       w.writeConfig("icon", "becca-launcher");
     }
