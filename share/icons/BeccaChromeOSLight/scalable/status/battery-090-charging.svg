@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="20.5" y="4" width="7" height="4.5" rx="2.25" fill="#111114"/><rect x="15" y="9.5" width="18" height="34" rx="6" fill="none" stroke="#111114" stroke-width="3"/><path d="M26.5 15 L19.5 27 h4 L21.5 38 L29 25.5 h-4 Z" fill="#111114"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#111114}.ColorScheme-Highlight{color:#111114}.ColorScheme-NegativeText{color:#da4453}</style></defs><g transform="translate(-73 -70)"><g xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" id="Fill90" transform="matrix(1.4545454,0,0,1.4545454,-72.454539,70)" style="stroke-width:0.6875">
+    <rect style="opacity:0;fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1.375;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;paint-order:fill markers stroke" id="rect932-3" width="22" height="22" x="100" y="0" />
+    <g style="display:inline;stroke-width:0.6875;enable-background:new" inkscape:label="battery-good" id="g1048-7" transform="translate(-162.00018,394)">
+      <rect y="-281.00018" x="-391" height="16" width="16" id="rect1042-5" style="color:#dddddd;display:inline;overflow:visible;visibility:visible;fill:none;stroke:none;stroke-width:0.6875;marker:none" transform="rotate(90)" />
+      <path sodipodi:nodetypes="csssscc" style="fill:#333333;fill-opacity:1;stroke:none;stroke-width:0.6875" d="m 268.18768,-385.0125 v 7.9 c 0,0.54708 0.42928,0.9875 0.9625,0.9875 h 7.7 c 0.53322,0 0.9625,-0.44042 0.9625,-0.9875 v -9.32499 z" id="path1046-2" inkscape:connector-curvature="0" />
+    </g>
+  </g>
+  </g><path d="M18.6 5.8 L11.5 17.6 h4.2 L13.4 27.5 L21.8 14.7 h-4.2 Z" fill="#111114"/></svg>

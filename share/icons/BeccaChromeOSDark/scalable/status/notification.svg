@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g transform="translate(-2.9 -2.9) scale(1.12)"><path d="M24 7 a13 13 0 0 1 13 13 c0 9 3 12 5 14 H6 c2-2 5-5 5-14 a13 13 0 0 1 13-13Z" fill="#F5F5F7"/><circle cx="24" cy="40" r="4" fill="#F5F5F7"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><defs><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#F5F5F7}.ColorScheme-Highlight{color:#F5F5F7}.ColorScheme-NegativeText{color:#da4453}</style></defs><g transform="translate(-0 -0)"><g xmlns="http://www.w3.org/2000/svg" id="notification-inactive">
+    <g class="ColorScheme-Text" fill="currentColor" id="g49">
+      <path id="path43" d="M 116 -1 C 109.37259 -1 104 4.3725896 104 11 C 104 17.62741 109.37259 23 116 23 C 122.62741 23 128 17.62741 128 11 C 128 4.3725896 122.62741 -1 116 -1 z M 116 1 A 10 10 0 0 1 126 11 A 10 10 0 0 1 116 21 A 10 10 0 0 1 106 11 A 10 10 0 0 1 116 1 z " />
+      <rect x="115" y="4" width="2" height="10" stroke-width="1.75408" id="rect45" />
+      <rect x="115" y="16" width="2" height="2" stroke-width="2" id="rect47" />
+    </g>
+    <rect x="100" y="-5" width="32" height="32" fill="none" stroke-width="1.6" id="rect51" />
+  </g>
+  </g></svg>

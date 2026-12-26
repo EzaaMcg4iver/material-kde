@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g transform="translate(-2.9 -2.9) scale(1.12)"><rect x="9" y="12" width="30" height="20" rx="4" fill="none" stroke="#111114" stroke-width="4"/><path d="M17 39 h14 M24 32 v7" stroke="#111114" stroke-width="4" stroke-linecap="round"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><defs><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#111114}.ColorScheme-Highlight{color:#111114}.ColorScheme-NegativeText{color:#da4453}</style></defs><g transform="translate(-46.2023 1e-06)"><g xmlns="http://www.w3.org/2000/svg" id="network-wired-activated" transform="translate(48.601017,19.158)">
+    <rect id="rect2398" transform="scale(-1,1)" x="-2.3987" y="-19.158001" width="22" height="22" fill="none" />
+    <g id="g2402" transform="translate(-464.6,441.85)">
+      <path id="path2400" d="m 450,-456 c 0,0 -1,0 -1,1 v 9 c 0,1 1,1 1,1 h 2 l 1,1 h 6 l 1,-1 h 2 c 0,0 1,0.12994 1,-1 v -9 c 0,-1 -1,-1 -1,-1 z m 1,2 h 10 v 7 h -2 l -1,1 h -4 l -1,-1 h -2 z" class="ColorScheme-Text" fill="currentColor" />
+    </g>
+  </g>
+  </g></svg>

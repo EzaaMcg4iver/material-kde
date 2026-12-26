@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g transform="translate(1.2 1.2) scale(0.95)"><path d="M8 19 v10 h6 l10 8 V11 L14 19 Z" fill="#F5F5F7"/><path d="M31 19 A7 7 0 0 1 31 29" fill="none" stroke="#F5F5F7" stroke-width="4" stroke-linecap="round"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><defs><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#F5F5F7}.ColorScheme-Highlight{color:#F5F5F7}.ColorScheme-NegativeText{color:#da4453}</style></defs><g transform="translate(-60 -0)"><g xmlns="http://www.w3.org/2000/svg" id="audio-volume-low" transform="translate(60)">
+    <path d="M 0,0 H 22 V 22 H 0 Z" fill="none" id="path652" />
+    <path d="m 13,8 v 6 c 1.1008,-0.5968 1.7872,-1.7478 1.789,-3 C 14.789,9.7 14.07,8.58 13,8 Z" id="path654" fill="currentColor" class="ColorScheme-Text" style="opacity:0.35" />
+    <path d="M 11,4 7,8 H 4 v 2 2 2 h 3 l 4,4 V 6.828 3.9999 Z M 9,8.8281 v 4.3418 L 8,12.17185 7.83008,11.99997 H 7.82813 6.00003 v -2 h 1.8281 0.00195 L 8,9.82809 l 1,-1 z" id="path656" class="ColorScheme-Text" fill="currentColor" />
+    <path d="m 13,4 v 1.5 c 2.32,0.74 4,2.93 4,5.5 0,2.57 -1.68,4.76 -4,5.5 V 18 c 3.15,-0.78 5.5,-3.6 5.5,-7 0,-3.4 -2.35,-6.22 -5.5,-7 z" id="path658" fill="currentColor" class="ColorScheme-Text" style="opacity:0.35" />
+  </g>
+  </g></svg>
