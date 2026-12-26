@@ -1,5 +1,5 @@
 [kdeglobals][General]
-ColorScheme=BeccaChromeOSDark
+ColorScheme=ChromeOSDark
 
 [kdeglobals][Icons]
 Theme=BeccaChromeOSDark
@@ -8,8 +8,10 @@ Theme=BeccaChromeOSDark
 widgetStyle=Breeze
 
 [plasmarc][Theme]
-name=BeccaChromeOSDark
+name=ChromeOS
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__BeccaChromeOSDark
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+theme=__aurorae__svg__ChromeOS-dark
