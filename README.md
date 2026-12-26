@@ -43,7 +43,9 @@ bash install.sh light
 ```
 
 Tanpa `--layout` panel ora direset; installer tetap mengecilkan jam
-(Inter 11, ora auto ngikut tinggi panel) + ikon tray di panel yang ada.
+(Inter 9, ora auto ngikut tinggi panel), ikon tray wifi/baterai/volume
+lebih gede, search launcher ora kepotong, tile select launcher lebih
+kecil + abu ringan.
 
 ## Uninstall / balik ke tema lama
 

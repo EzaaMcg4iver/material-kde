@@ -22,7 +22,7 @@ def svg(body, vb="0 0 48 48"):
 
 # ---------- ikon status gaya Android/ChromeOS ----------
 def wifi_icon(col, level):  # gaya Material/ChromeOS: fan terisi, kecil di tengah
-    # path Material wifi 24x24, diskala 1.3 -> glyph ~31px di kanvas 48 (padding lega)
+    # path Material wifi 24x24, diskala 1.85 -> glyph ~44px di kanvas 48 (tray gede)
     segs = [
         "M5 13l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z",
         "M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z",
@@ -33,16 +33,16 @@ def wifi_icon(col, level):  # gaya Material/ChromeOS: fan terisi, kecil di tenga
         parts.append(f'<path d="{d}" fill="{col}" opacity="{op}"/>')
     dot_op = 1 if level > 0 else 0.25
     parts.append(f'<path d="M8 16l3 3 3-3c-1.65-1.66-4.34-1.66-6 0z" fill="{col}" opacity="{dot_op}"/>')
-    return svg(f'<g transform="translate(6 7) scale(1.5)">{"".join(parts)}</g>')
+    return svg(f'<g transform="translate(1.8 5) scale(1.85)">{"".join(parts)}</g>')
 
 def battery_icon(col, pct, charging=False):
     # Android 13: pill rounded penuh, cap kecil, isi mengikuti persen
-    fillw = max(0, min(24, 24 * pct / 100))
-    bolt = (f'<path d="M25 14 L19 25 h4 L21 34 L29 22 h-4 Z" fill="{col}"/>'
+    fillw = max(0, min(30, 30 * pct / 100))
+    bolt = (f'<path d="M26 12 L19 25 h4.5 L21 36 L29.5 22.5 h-4.5 Z" fill="{col}"/>'
             if charging else "")
-    inner = "" if charging else f'<rect x="11" y="19" width="{fillw:.1f}" height="10" rx="5" fill="{col}"/>'
-    return svg(f'<rect x="8" y="17" width="30" height="14" rx="7" fill="none" stroke="{col}" stroke-width="2.6"/>'
-               f'<rect x="39.5" y="21" width="3" height="6" rx="1.5" fill="{col}"/>{inner}{bolt}')
+    inner = "" if charging else f'<rect x="7" y="18.5" width="{fillw:.1f}" height="11" rx="5.5" fill="{col}"/>'
+    return svg(f'<rect x="4" y="15" width="36" height="18" rx="9" fill="none" stroke="{col}" stroke-width="2.8"/>'
+               f'<rect x="41.5" y="20" width="3.5" height="8" rx="1.75" fill="{col}"/>{inner}{bolt}')
 
 def volume_icon(col, level):  # 0 mute .. 3 high
     parts = [f'<path d="M8 19 v10 h6 l10 8 V11 L14 19 Z" fill="{col}"/>']
@@ -52,21 +52,24 @@ def volume_icon(col, level):  # 0 mute .. 3 high
         if i < level:
             parts.append(f'<path d="M31 {24-r*0.7:.0f} A{r} {r} 0 0 1 31 {24+r*0.7:.0f}" fill="none" '
                          f'stroke="{col}" stroke-width="4" stroke-linecap="round"/>')
-    return svg(f'<g transform="translate(5.3 5.3) scale(0.78)">{"".join(parts)}</g>')
+    return svg(f'<g transform="translate(1.2 1.2) scale(0.95)">{"".join(parts)}</g>')
 
 def simple_icon(col, kind):
+    return svg(f'<g transform="translate(-2.9 -2.9) scale(1.12)">{_simple_body(col, kind)}</g>')
+
+def _simple_body(col, kind):
     if kind == "bluetooth":
-        return svg(f'<path d="M24 6 v36 M24 6 l12 10 -12 8 12 8 -12 10 M24 24 L13 15 M24 24 L13 33" fill="none" '
+        return (f'<path d="M24 6 v36 M24 6 l12 10 -12 8 12 8 -12 10 M24 24 L13 15 M24 24 L13 33" fill="none" '
                    f'stroke="{col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
     if kind == "bell":
-        return svg(f'<path d="M24 7 a13 13 0 0 1 13 13 c0 9 3 12 5 14 H6 c2-2 5-5 5-14 a13 13 0 0 1 13-13Z" fill="{col}"/>'
+        return (f'<path d="M24 7 a13 13 0 0 1 13 13 c0 9 3 12 5 14 H6 c2-2 5-5 5-14 a13 13 0 0 1 13-13Z" fill="{col}"/>'
                    f'<circle cx="24" cy="40" r="4" fill="{col}"/>')
     if kind == "wired":
-        return svg(f'<rect x="9" y="12" width="30" height="20" rx="4" fill="none" stroke="{col}" stroke-width="4"/>'
+        return (f'<rect x="9" y="12" width="30" height="20" rx="4" fill="none" stroke="{col}" stroke-width="4"/>'
                    f'<path d="M17 39 h14 M24 32 v7" stroke="{col}" stroke-width="4" stroke-linecap="round"/>')
     if kind == "moon":
-        return svg(f'<path d="M38 30 A16 16 0 1 1 18 8 a13 13 0 0 0 20 22Z" fill="{col}"/>')
-    return svg(f'<circle cx="24" cy="24" r="10" fill="{col}"/>')
+        return f'<path d="M38 30 A16 16 0 1 1 18 8 a13 13 0 0 0 20 22Z" fill="{col}"/>'
+    return f'<circle cx="24" cy="24" r="10" fill="{col}"/>'
 
 def icon_theme(theme, glyph, inherit):
     base = os.path.join(SHARE, "icons", theme)
@@ -106,7 +109,7 @@ def icon_theme(theme, glyph, inherit):
     w(os.path.join(st, "redshift-status-on.svg"), simple_icon(glyph, "moon"))
 
 # ---------- Plasma Style (desktoptheme) ----------
-def frame_svg(fill, stroke="none", radius=14):
+def frame_svg(fill, stroke="none", radius=14, margin=6):
     # Frame 9-slice Plasma: center + tepi + sudut + hint margin
     s = 64; m = radius
     def rect(i, x, y, wd, ht, f):
@@ -118,17 +121,17 @@ def frame_svg(fill, stroke="none", radius=14):
             + f'<path id="topright" d="M{s-m} 0 A{m} {m} 0 0 1 {s} {m} L{s-m} {m} Z" fill="{fill}"/>'
             + f'<path id="bottomleft" d="M0 {s-m} L{m} {s-m} L{m} {s} A{m} {m} 0 0 1 0 {s-m} Z" fill="{fill}"/>'
             + f'<path id="bottomright" d="M{s-m} {s-m} L{s} {s-m} A{m} {m} 0 0 1 {s-m} {s} Z" fill="{fill}"/>'
-            + rect("hint-top-margin", 0, 0, s, 6, "none") + rect("hint-bottom-margin", 0, s-6, s, 6, "none")
-            + rect("hint-left-margin", 0, 0, 6, s, "none") + rect("hint-right-margin", s-6, 0, 6, s, "none"))
+            + rect("hint-top-margin", 0, 0, s, margin, "none") + rect("hint-bottom-margin", 0, s-margin, s, margin, "none")
+            + rect("hint-left-margin", 0, 0, margin, s, "none") + rect("hint-right-margin", s-margin, 0, margin, s, "none"))
     if stroke != "none":
         body += f'<rect x="0.5" y="0.5" width="{s-1}" height="{s-1}" rx="{radius}" fill="none" stroke="{stroke}"/>'
     return svg(body, f"0 0 {s} {s}")
 
 def tasks_svg(t):
     groups = ""
-    for state, fill in [("normal", "none"), ("hover", t["hover"]), ("focus", t["surface2"]),
+    for state, fill in [("normal", "none"), ("hover", t["hover"]), ("focus", t["hover"]),
                         ("attention", t["hover"]), ("minimized", "none")]:
-        groups += (f'<g id="{state}-center"><rect x="14" y="14" width="36" height="36" rx="12" fill="{fill}"/></g>'
+        groups += (f'<g id="{state}-center"><rect x="16" y="16" width="32" height="32" rx="11" fill="{fill}"/></g>'
                    f'<g id="{state}-top"/><g id="{state}-bottom"/><g id="{state}-left"/><g id="{state}-right"/>'
                    f'<g id="{state}-topleft"/><g id="{state}-topright"/><g id="{state}-bottomleft"/>'
                    f'<g id="{state}-bottomright"/>')
@@ -141,28 +144,28 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.2.0", "Category": "Plasma Theme"},
+                    "Version": "1.3.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
-    w(os.path.join(base, "widgets", "panel-background.svg"), frame_svg(t["panel"], radius=18))
-    w(os.path.join(base, "widgets", "background.svg"), frame_svg(t["surface"], t["border"], 16))
+    w(os.path.join(base, "widgets", "panel-background.svg"), frame_svg(t["panel"], radius=18, margin=8))
+    w(os.path.join(base, "widgets", "background.svg"), frame_svg(t["surface"], t["border"], 16, margin=12))
     w(os.path.join(base, "widgets", "tooltip.svg"), frame_svg(t["surface"], t["border"], 12))
     w(os.path.join(base, "widgets", "tasks.svg"), tasks_svg(t))
     w(os.path.join(base, "widgets", "viewitem.svg"),
-      svg(f'<g id="hover-center"><rect x="8" y="8" width="48" height="48" rx="12" fill="{t["hover"]}"/></g>'
-          f'<g id="selected-center"><rect x="8" y="8" width="48" height="48" rx="12" fill="{t["accent"]}"/></g>'
-          f'<g id="selected-hover-center"><rect x="8" y="8" width="48" height="48" rx="12" fill="{t["accent"]}"/></g>',
+      svg(f'<g id="hover-center"><rect x="13" y="13" width="38" height="38" rx="13" fill="{t["surface2"]}"/></g>'
+          f'<g id="selected-center"><rect x="13" y="13" width="38" height="38" rx="13" fill="{t["hover"]}"/></g>'
+          f'<g id="selected-hover-center"><rect x="13" y="13" width="38" height="38" rx="13" fill="{t["hover"]}"/></g>',
           "0 0 64 64"))
-    w(os.path.join(base, "dialogs", "background.svg"), frame_svg(t["surface"], t["border"], 20))
+    w(os.path.join(base, "dialogs", "background.svg"), frame_svg(t["surface"], t["border"], 16, margin=14))
     w(os.path.join(base, "widgets", "button.svg"),
-      svg(f'<g id="normal-center"><rect x="10" y="18" width="44" height="28" rx="14" fill="{t["surface2"]}"/></g>'
-          f'<g id="hover-center"><rect x="10" y="18" width="44" height="28" rx="14" fill="{t["hover"]}"/></g>'
-          f'<g id="pressed-center"><rect x="10" y="18" width="44" height="28" rx="14" fill="{t["accent"]}"/></g>'
-          f'<g id="focus-center"><rect x="10" y="18" width="44" height="28" rx="14" fill="none" stroke="{t["accent"]}"/></g>',
+      svg(f'<g id="normal-center"><rect x="2" y="12" width="60" height="40" rx="20" fill="{t["surface2"]}"/></g>'
+          f'<g id="hover-center"><rect x="2" y="12" width="60" height="40" rx="20" fill="{t["hover"]}"/></g>'
+          f'<g id="pressed-center"><rect x="2" y="12" width="60" height="40" rx="20" fill="{t["accent"]}"/></g>'
+          f'<g id="focus-center"><rect x="2" y="12" width="60" height="40" rx="20" fill="none" stroke="{t["accent"]}"/></g>',
           "0 0 64 64"))
     w(os.path.join(base, "widgets", "lineedit.svg"),
-      svg(f'<g id="base-center"><rect x="6" y="16" width="52" height="32" rx="16" fill="{t["surface2"]}"/></g>'
-          f'<g id="focus-center"><rect x="6" y="16" width="52" height="32" rx="16" fill="{t["surface2"]}" '
+      svg(f'<g id="base-center"><rect x="1" y="7" width="62" height="50" rx="25" fill="{t["surface2"]}"/></g>'
+          f'<g id="focus-center"><rect x="1" y="7" width="62" height="50" rx="25" fill="{t["surface2"]}" '
           f'stroke="{t["accent"]}"/></g>', "0 0 64 64"))
 
 # ---------- Colors ----------
@@ -254,12 +257,13 @@ panel.addWidget("org.kde.plasma.panelspacer");
 var tray = panel.addWidget("org.kde.plasma.systemtray");
 tray.currentConfigGroup = ["General"];
 tray.writeConfig("scaleIconsToFit", false);
+tray.writeConfig("iconSpacing", 2);
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", false);
 clock.writeConfig("autoFontAndSize", false);
 clock.writeConfig("fontFamily", "Inter");
-clock.writeConfig("fontSize", 11);
+clock.writeConfig("fontSize", 9);
 clock.writeConfig("fontWeight", 500);
 clock.writeConfig("boldText", false);
 """
@@ -272,7 +276,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.2.0", "Category": "Global Theme"},
+                    "Version": "1.3.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "contents", "defaults"),
       "[kdeglobals][General]\nColorScheme=" + name + "\n\n"
