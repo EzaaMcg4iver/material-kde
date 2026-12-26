@@ -95,18 +95,32 @@ for (var i = 0; i < panels().length; i++) {
       w.writeConfig("icon", "becca-launcher");
     }
     if (w.type === "org.kde.plasma.battery") {
-      w.currentConfigGroup = ["General"];
-      w.writeConfig("showPercentage", true);
+      // Baterai dobel: widget standalone samping jam dihapus, sisa
+      // baterai di dalam tray persis samping Wi-Fi.
+      w.remove();
     }
     if (w.type === "org.kde.plasma.systemtray") {
       w.currentConfigGroup = ["General"];
       w.writeConfig("scaleIconsToFit", false);
       w.writeConfig("iconSpacing", 2);
-      // Semua item tampil = ora ada panah ^ di antara wifi-baterai;
-      // baterai disembunyiin dari tray, yang tampil widget standalone
-      // persis di kanan tray (samping wifi) + persen.
-      w.writeConfig("showAllItems", true);
-      w.writeConfig("hiddenItems", ["org.kde.plasma.battery"]);
+      // showAllItems=false biar hiddenItems kepake (kalo true semua
+      // item dipaksa tampil, termasuk baterai dobel + item default).
+      w.writeConfig("showAllItems", false);
+      w.writeConfig("shownItems", ["org.kde.kdeconnect",
+        "org.kde.plasma.notifications", "org.kde.plasma.bluetooth",
+        "org.kde.plasma.volume", "org.kde.plasma.networkmanagement",
+        "org.kde.plasma.battery"]);
+      // Default hide: weather, keyboard layout, clipboard, Cachy
+      // updates, display configuration, brightness, camera
+      // indicator, dwell clicker, disk and devices, input method.
+      w.writeConfig("hiddenItems", ["org.kde.plasma.weather",
+        "org.kde.plasma.keyboardlayout", "org.kde.plasma.clipboard",
+        "org.cachyos.updates", "org.kde.plasma.cachyosupdates",
+        "org.cachyos.cachyosupdates", "org.kde.kscreen",
+        "org.kde.plasma.brightness", "org.kde.plasma.cameraindicator",
+        "org.kde.plasma.dwellclicker", "org.kde.plasma.dwellclick",
+        "org.kde.plasma.devicenotifier", "org.kde.plasma.kimpanel",
+        "org.kde.plasma.inputmethod"]);
     }
   }
 }' >/dev/null 2>&1 || true

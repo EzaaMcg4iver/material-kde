@@ -1,7 +1,10 @@
 # Material KDE — Becca ChromeOS
 
 Tema KDE Plasma 6.8.4 gaya ChromeOS/Android Material, dibuat Becca Labs.
-**v2.2.0: ikon wifi+baterai kiriman user** (zip `stat_sys_*`
+**v2.2.1: baterai dobel dibenerin** (widget standalone samping jam dihapus, sisa baterai tray persis samping Wi-Fi; default hide tray:
+weather, keyboard layout, clipboard, Cachy updates, display
+configuration, brightness, camera indicator, dwell clicker, disk
+and devices, input method). v2.2.0: ikon wifi+baterai kiriman user (zip `stat_sys_*`
 Android, ditrace jadi SVG + di-recolor ngikut tema; baterai vertikal
 filled persis di kanan Wi-Fi + persen, panah tray ora di antara
 wifi-baterai, app aktif indikator titik di bawah ikon, jam satu baris

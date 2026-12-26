@@ -276,7 +276,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.2.0", "Category": "Plasma Theme"},
+                    "Version": "2.2.1", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), panel_background_svg(t["panel"]))
@@ -401,11 +401,25 @@ var tray = panel.addWidget("org.kde.plasma.systemtray");
 tray.currentConfigGroup = ["General"];
 tray.writeConfig("scaleIconsToFit", false);
 tray.writeConfig("iconSpacing", 2);
-tray.writeConfig("hiddenItems", ["org.kde.plasma.battery"]);
-tray.writeConfig("showAllItems", true);
-var battery = panel.addWidget("org.kde.plasma.battery");
-battery.currentConfigGroup = ["General"];
-battery.writeConfig("showPercentage", true);
+// Baterai cukup satu, di dalam tray persis samping Wi-Fi (ora ada
+// widget standalone samping jam = dobel). showAllItems=false biar
+// hiddenItems beneran kepake (kalo true, semua item dipaksa tampil).
+tray.writeConfig("showAllItems", false);
+tray.writeConfig("shownItems", ["org.kde.kdeconnect",
+  "org.kde.plasma.notifications", "org.kde.plasma.bluetooth",
+  "org.kde.plasma.volume", "org.kde.plasma.networkmanagement",
+  "org.kde.plasma.battery"]);
+// Default hide: weather, keyboard layout, clipboard, Cachy updates,
+// display configuration, brightness, camera indicator, dwell clicker,
+// disk and devices, input method.
+tray.writeConfig("hiddenItems", ["org.kde.plasma.weather",
+  "org.kde.plasma.keyboardlayout", "org.kde.plasma.clipboard",
+  "org.cachyos.updates", "org.kde.plasma.cachyosupdates",
+  "org.cachyos.cachyosupdates", "org.kde.kscreen",
+  "org.kde.plasma.brightness", "org.kde.plasma.cameraindicator",
+  "org.kde.plasma.dwellclicker", "org.kde.plasma.dwellclick",
+  "org.kde.plasma.devicenotifier", "org.kde.plasma.kimpanel",
+  "org.kde.plasma.inputmethod"]);
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", false);
@@ -426,7 +440,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.2.0", "Category": "Global Theme"},
+                    "Version": "2.2.1", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     up = "ChromeOS-light" if t["name"] == "Light" else "ChromeOS"  # vinceliuice
     scheme = "ChromeOS" + t["name"]               # ChromeOSLight/Dark
