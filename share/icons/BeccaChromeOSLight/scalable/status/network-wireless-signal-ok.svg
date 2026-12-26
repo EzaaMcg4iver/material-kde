@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><defs><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#111114}.ColorScheme-Highlight{color:#111114}.ColorScheme-NegativeText{color:#da4453}</style></defs><g transform="translate(-132 -104)"><g xmlns="http://www.w3.org/2000/svg" id="network-wireless-connected-40" transform="translate(-97.000033,133)">
-    <rect id="rect62" x="229" y="-29" width="22" height="22" opacity="0" />
-    <path id="path64" class="ColorScheme-Text" d="m 240.00194,-23.999341 c -3.07032,0 -5.7078,1.25544 -7.99997,2.999921 l 7.99997,9.000041 7.99998,-9.000041 c -2.2834,-1.725212 -4.95331,-2.999921 -7.99998,-2.999921 z" fill="currentColor" style="opacity:0.3;stroke-width:1.3913" />
-    <path id="path70" class="ColorScheme-Text" d="m 240,-16.8 c -1.2281,0 -2.2831,0.50218 -3.2,1.2 l 3.2,3.6 3.2,-3.6 c -0.91334,-0.69007 -1.9813,-1.2 -3.2,-1.2 z" fill="currentColor" />
-  </g>
-  </g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g transform="translate(3.1 2.4) scale(0.36)"><path d="M50 20L66 20L82 24L95 31L106 41L92 60L69 86L69 88L59 98L59 100L56 99L52 92L47 88L43 81L38 77L38 75L33 71L33 69L10 42L24 29L34 24Z" fill="#111114" opacity="0.4"/><path d="M48 42L73 43L87 48L95 53L93 58L59 99L55 97L55 95L50 91L46 84L21 55L22 52L31 47Z" fill="#111114"/></g></svg>

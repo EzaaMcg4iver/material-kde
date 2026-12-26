@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><defs><style id="current-color-scheme" type="text/css">.ColorScheme-Text{color:#111114}.ColorScheme-Highlight{color:#111114}.ColorScheme-NegativeText{color:#da4453}</style></defs><g transform="translate(32.206 -0)"><g xmlns="http://www.w3.org/2000/svg" id="audio-volume-muted" transform="translate(-32.206)">
-  <path d="m0 0h22v22h-22v-22z" fill="currentColor" opacity=".001" />
-  <g transform="translate(-262 416)" enable-background="new">
-   <rect x="265" y="-413" width="16" height="16" color="#bebebe" fill="none" opacity=".1" />
-   <path transform="translate(160.95 -604.96)" d="m112.04 192.96-4.043 4.0449h-3.002v6h3.0898l3.9551 3.9551zm2 0v1.5c2.32 0.74 4 2.93 4 5.5s-1.68 4.76-4 5.5v1.5c3.15-0.78 5.5-3.6 5.5-7s-2.35-6.22-5.5-7zm0 4v6c1.06-0.58 1.791-1.7 1.791-3s-0.72102-2.42-1.791-3z" fill="#333333" opacity=".3" />
-  </g>
- </g>
- </g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g transform="translate(1.2 1.2) scale(0.95)"><path d="M8 19 v10 h6 l10 8 V11 L14 19 Z" fill="#111114"/><path d="M30 19 l10 10 M40 19 L30 29" stroke="#111114" stroke-width="4" stroke-linecap="round"/></g></svg>
