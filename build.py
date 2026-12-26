@@ -253,19 +253,21 @@ def panel_background_svg(fill):
     return svg(frame("") + frame("south-"), "0 0 72 72")
 
 def tasks_svg(t):
-    # App aktif/berjalan: TITIK di bawah ikon (bukan garis lurus).
-    # Titik ditaruh di slice bottom sebagai ellipse rx gede, soalnya
-    # slice bottom di-stretch horizontal Plasma; hasil rendernya bulat.
+    # App aktif/berjalan: SATU titik kecil di bawah ikon (bukan garis).
+    # Titik di slice center, BUKAN bottom: slice bottom di-tile Plasma
+    # jadi titiknya berulang banyak + kegedean. Center di-stretch
+    # sekali, hasilnya satu titik kecil.
     groups = ""
     for state, fill, dot in [("normal", "none", t["muted"]),
                              ("hover", t["hover"], t["muted"]),
                              ("focus", t["hover"], t["text"]),
                              ("attention", t["hover"], t["text"]),
                              ("minimized", "none", t["muted"])]:
-        groups += (f'<g id="{state}-center"><rect x="8" y="6" width="48" height="44" rx="13" fill="{fill}"/></g>'
+        groups += (f'<g id="{state}-center"><rect x="8" y="6" width="48" height="44" rx="13" fill="{fill}"/>'
+                   f'<circle cx="32" cy="56" r="2.4" fill="{dot}"/></g>'
                    f'<g id="{state}-top"/><g id="{state}-left"/><g id="{state}-right"/>'
                    f'<g id="{state}-topleft"/><g id="{state}-topright"/>'
-                   f'<g id="{state}-bottom"><ellipse cx="32" cy="57" rx="6" ry="3.4" fill="{dot}"/></g>'
+                   f'<g id="{state}-bottom"/>'
                    f'<g id="{state}-bottomleft"/><g id="{state}-bottomright"/>')
     return svg(groups, "0 0 64 64")
 
@@ -276,7 +278,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.2.1", "Category": "Plasma Theme"},
+                    "Version": "2.2.2", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), panel_background_svg(t["panel"]))
@@ -440,7 +442,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.2.1", "Category": "Global Theme"},
+                    "Version": "2.2.2", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     up = "ChromeOS-light" if t["name"] == "Light" else "ChromeOS"  # vinceliuice
     scheme = "ChromeOS" + t["name"]               # ChromeOSLight/Dark
