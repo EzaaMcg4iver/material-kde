@@ -258,10 +258,12 @@ def tasks_svg(t):
     # jadi titiknya berulang banyak + kegedean. Center di-stretch
     # sekali, hasilnya satu titik kecil.
     groups = ""
+    # Background abu di semua state dihilangin (request user): app
+    # aktif/hover cukup titik bawah aja, tanpa kotak/pill abu.
     for state, fill, dot in [("normal", "none", t["muted"]),
-                             ("hover", t["hover"], t["muted"]),
-                             ("focus", t["hover"], t["text"]),
-                             ("attention", t["hover"], t["text"]),
+                             ("hover", "none", t["muted"]),
+                             ("focus", "none", t["text"]),
+                             ("attention", "none", t["text"]),
                              ("minimized", "none", t["muted"])]:
         groups += (f'<g id="{state}-center"><rect x="8" y="6" width="48" height="44" rx="13" fill="{fill}"/>'
                    f'<circle cx="32" cy="56" r="2.4" fill="{dot}"/></g>'
@@ -278,7 +280,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.2.2", "Category": "Plasma Theme"},
+                    "Version": "2.2.3", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), panel_background_svg(t["panel"]))
@@ -442,7 +444,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.2.2", "Category": "Global Theme"},
+                    "Version": "2.2.3", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     up = "ChromeOS-light" if t["name"] == "Light" else "ChromeOS"  # vinceliuice
     scheme = "ChromeOS" + t["name"]               # ChromeOSLight/Dark
