@@ -10,8 +10,9 @@ sebagai opsi. Inter disarankan sebagai font sistem.
   rounded, dialog/tooltip/button/lineedit pill Material.
 - **Colors** `BeccaChromeOSLight` / `BeccaChromeOSDark` — skema warna mono:
   light `#FAFAFC/#FFFFFF/#F0F0F4`, dark `#0E0E12/#16161C/#1C1C22`.
-- **Ikon status** gaya Android/ChromeOS — wifi fan arcs, baterai outline
-  rounded + level/charging, volume, bluetooth, notifikasi. Ikon app lain
+- **Ikon status** gaya Android 13 — wifi fan solid, baterai vertikal pill
+  (cap di atas, isi dari bawah) + persen di sampingnya, volume, bluetooth,
+  notifikasi. Launcher dot-grid 3x3 gaya ChromeOS. Ikon app lain
   mewarisi Colloid-Grey (fallback Breeze).
 - **Window decoration Aurorae** — tombol minimize garis / maximize kotak /
   close X di kanan, gaya Material (bukan traffic light macOS).
@@ -47,7 +48,9 @@ bash install.sh dark
 Tanpa `--layout` panel ora direset; installer tetap mengecilkan jam
 (Inter 9, ora auto ngikut tinggi panel), ikon tray wifi/baterai/volume
 lebih gede, search launcher ora kepotong, tile select launcher lebih
-kecil + abu ringan.
+kecil + abu ringan, ikon launcher diganti dot-grid ChromeOS.
+Persen baterai di samping ikon baterai vertikal tampil sesudah
+`bash install.sh dark --layout` sekali (widget battery + persen).
 
 ## Uninstall / balik ke tema lama
 

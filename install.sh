@@ -68,6 +68,10 @@ for (var i = 0; i < panels().length; i++) {
       w.writeConfig("fontWeight", 500);
       w.writeConfig("boldText", false);
     }
+    if (w.type === "org.kde.plasma.kickoff") {
+      w.currentConfigGroup = ["General"];
+      w.writeConfig("icon", "becca-launcher");
+    }
     if (w.type === "org.kde.plasma.systemtray") {
       w.currentConfigGroup = ["General"];
       w.writeConfig("scaleIconsToFit", false);

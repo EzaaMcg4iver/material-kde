@@ -2,7 +2,7 @@
 Name=BeccaChromeOSLight
 Comment=Ikon status ChromeOS Material (Becca Labs)
 Inherits=Colloid-Grey-Light,breeze,hicolor
-Directories=scalable/status,scalable/devices,scalable/actions
+Directories=scalable/status,scalable/devices,scalable/actions,scalable/apps
 
 [scalable/status]
 Size=48
@@ -24,4 +24,11 @@ MinSize=16
 MaxSize=512
 Type=Scalable
 Context=Actions
+
+[scalable/apps]
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications
 

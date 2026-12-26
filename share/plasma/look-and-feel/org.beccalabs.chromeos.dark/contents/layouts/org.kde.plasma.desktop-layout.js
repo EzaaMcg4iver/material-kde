@@ -7,7 +7,9 @@ panel.height = 46;
 try { panel.floating = true; } catch (e) {}
 try { panel.alignment = "center"; } catch (e) {}
 try { panel.lengthMode = "fill"; } catch (e) {}
-panel.addWidget("org.kde.plasma.kickoff");
+var kickoff = panel.addWidget("org.kde.plasma.kickoff");
+kickoff.currentConfigGroup = ["General"];
+kickoff.writeConfig("icon", "becca-launcher");
 panel.addWidget("org.kde.plasma.panelspacer");
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
@@ -18,6 +20,10 @@ var tray = panel.addWidget("org.kde.plasma.systemtray");
 tray.currentConfigGroup = ["General"];
 tray.writeConfig("scaleIconsToFit", false);
 tray.writeConfig("iconSpacing", 2);
+tray.writeConfig("hiddenItems", ["org.kde.plasma.battery"]);
+var battery = panel.addWidget("org.kde.plasma.battery");
+battery.currentConfigGroup = ["General"];
+battery.writeConfig("showPercentage", true);
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", false);

@@ -21,28 +21,40 @@ def svg(body, vb="0 0 48 48"):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{body}</svg>\n'
 
 # ---------- ikon status gaya Android/ChromeOS ----------
-def wifi_icon(col, level):  # gaya Material/ChromeOS: fan terisi, kecil di tengah
-    # path Material wifi 24x24, diskala 1.85 -> glyph ~44px di kanvas 48 (tray gede)
-    segs = [
-        "M5 13l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z",
-        "M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z",
-    ]
+def wifi_icon(col, level):  # Android 13: fan solid, apex bawah, band melengkung
+    cx, cy = 24, 41  # apex fan
+    def pt(r, deg):  # deg dari vertikal, - kiri + kanan
+        a = math.radians(deg)
+        return f"{cx + r * math.sin(a):.1f} {cy - r * math.cos(a):.1f}"
+    def band(ro, ri):
+        return (f"M{pt(ro, -46)} A{ro} {ro} 0 0 1 {pt(ro, 46)} "
+                f"L{pt(ri, 46)} A{ri} {ri} 0 0 0 {pt(ri, -46)} Z")
     parts = []
-    for i, d in enumerate(segs):
-        op = 1 if level > i + 1 else 0.25
-        parts.append(f'<path d="{d}" fill="{col}" opacity="{op}"/>')
-    dot_op = 1 if level > 0 else 0.25
-    parts.append(f'<path d="M8 16l3 3 3-3c-1.65-1.66-4.34-1.66-6 0z" fill="{col}" opacity="{dot_op}"/>')
-    return svg(f'<g transform="translate(1.8 5) scale(1.85)">{"".join(parts)}</g>')
+    for i, (ro, ri) in enumerate([(30, 24.5), (22, 16.5), (14, 9)]):
+        op = 1 if level >= 4 - i else 0.25
+        parts.append(f'<path d="{band(ro, ri)}" fill="{col}" opacity="{op}"/>')
+    wedge_op = 1 if level >= 1 else 0.25
+    parts.append(f'<path d="M{cx} {cy} L{pt(6.5, -46)} A6.5 6.5 0 0 1 {pt(6.5, 46)} Z" '
+                 f'fill="{col}" opacity="{wedge_op}"/>')
+    return svg("".join(parts))
 
 def battery_icon(col, pct, charging=False):
-    # Android 13: pill rounded penuh, cap kecil, isi mengikuti persen
-    fillw = max(0, min(30, 30 * pct / 100))
-    bolt = (f'<path d="M26 12 L19 25 h4.5 L21 36 L29.5 22.5 h-4.5 Z" fill="{col}"/>'
+    # Android 13: baterai VERTIKAL pill, cap kecil di atas, isi dari bawah.
+    # Persen tampil di sampingnya lewat widget battery (showPercentage).
+    fillh = max(0, min(25, 25 * pct / 100))
+    bolt = (f'<path d="M26.5 15 L19.5 27 h4 L21.5 38 L29 25.5 h-4 Z" fill="{col}"/>'
             if charging else "")
-    inner = "" if charging else f'<rect x="7" y="18.5" width="{fillw:.1f}" height="11" rx="5.5" fill="{col}"/>'
-    return svg(f'<rect x="4" y="15" width="36" height="18" rx="9" fill="none" stroke="{col}" stroke-width="2.8"/>'
-               f'<rect x="41.5" y="20" width="3.5" height="8" rx="1.75" fill="{col}"/>{inner}{bolt}')
+    inner = "" if charging or fillh == 0 else (
+        f'<rect x="18.5" y="{39.5 - fillh:.1f}" width="11" height="{fillh:.1f}" rx="3.5" fill="{col}"/>')
+    return svg(f'<rect x="20.5" y="4" width="7" height="4.5" rx="2.25" fill="{col}"/>'
+               f'<rect x="15" y="9.5" width="18" height="34" rx="6" fill="none" stroke="{col}" stroke-width="3"/>'
+               f'{inner}{bolt}')
+
+def launcher_icon(col):
+    # Launcher ChromeOS: dot-grid 3x3 (ganti logo Apple sisa tema macOS)
+    dots = "".join(f'<circle cx="{13 + i * 11}" cy="{13 + j * 11}" r="3.4" fill="{col}"/>'
+                   for i in range(3) for j in range(3))
+    return svg(dots)
 
 def volume_icon(col, level):  # 0 mute .. 3 high
     parts = [f'<path d="M8 19 v10 h6 l10 8 V11 L14 19 Z" fill="{col}"/>']
@@ -75,9 +87,13 @@ def icon_theme(theme, glyph, inherit):
     base = os.path.join(SHARE, "icons", theme)
     w(os.path.join(base, "index.theme"),
       f"[Icon Theme]\nName={theme}\nComment=Ikon status ChromeOS Material (Becca Labs)\n"
-      f"Inherits={inherit},breeze,hicolor\nDirectories=scalable/status,scalable/devices,scalable/actions\n\n"
+      f"Inherits={inherit},breeze,hicolor\nDirectories=scalable/status,scalable/devices,scalable/actions,scalable/apps\n\n"
       + "".join(f"[scalable/{d}]\nSize=48\nMinSize=16\nMaxSize=512\nType=Scalable\nContext={c}\n\n"
-                for d, c in (("status", "Status"), ("devices", "Devices"), ("actions", "Actions"))))
+                for d, c in (("status", "Status"), ("devices", "Devices"),
+                             ("actions", "Actions"), ("apps", "Applications"))))
+    for d in ("actions", "apps"):
+        for n in ("becca-launcher", "start-here", "start-here-kde", "applications-all"):
+            w(os.path.join(base, "scalable", d, n + ".svg"), launcher_icon(glyph))
     st = os.path.join(base, "scalable", "status")
     for lvl, names in [(0, ["network-wireless-signal-none", "network-wireless-connected-00"]),
                        (1, ["network-wireless-signal-weak", "network-wireless-connected-25"]),
@@ -144,7 +160,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.3.1", "Category": "Plasma Theme"},
+                    "Version": "1.4.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), frame_svg(t["panel"], radius=18, margin=8))
@@ -247,7 +263,9 @@ panel.height = 46;
 try { panel.floating = true; } catch (e) {}
 try { panel.alignment = "center"; } catch (e) {}
 try { panel.lengthMode = "fill"; } catch (e) {}
-panel.addWidget("org.kde.plasma.kickoff");
+var kickoff = panel.addWidget("org.kde.plasma.kickoff");
+kickoff.currentConfigGroup = ["General"];
+kickoff.writeConfig("icon", "becca-launcher");
 panel.addWidget("org.kde.plasma.panelspacer");
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
@@ -258,6 +276,10 @@ var tray = panel.addWidget("org.kde.plasma.systemtray");
 tray.currentConfigGroup = ["General"];
 tray.writeConfig("scaleIconsToFit", false);
 tray.writeConfig("iconSpacing", 2);
+tray.writeConfig("hiddenItems", ["org.kde.plasma.battery"]);
+var battery = panel.addWidget("org.kde.plasma.battery");
+battery.currentConfigGroup = ["General"];
+battery.writeConfig("showPercentage", true);
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", false);
@@ -276,7 +298,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.3.1", "Category": "Global Theme"},
+                    "Version": "1.4.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "contents", "defaults"),
       "[kdeglobals][General]\nColorScheme=" + name + "\n\n"
