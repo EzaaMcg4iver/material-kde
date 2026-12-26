@@ -65,7 +65,7 @@ if command -v qdbus6 >/dev/null 2>&1; then
 for (var i = 0; i < panels().length; i++) {
   var panel = panels()[i];
   panel.height = 46;
-  // Sudut atas dock melengkung: inset 10px kiri/kanan biar ora nempel
+  // Sudut atas dock melengkung: inset 16px kiri/kanan biar ora nempel
   // tepi layar (kalo nempel Plasma bikin sudut atas kotak), bawah nempel.
   try {
     if (panel.location === "bottom") {
@@ -73,7 +73,7 @@ for (var i = 0; i < panels().length; i++) {
       panel.alignment = "center";
       var geo = screenGeometry(panel.screen);
       panel.lengthMode = "custom";
-      panel.length = geo.width - 20;
+      panel.length = geo.width - 32;
     }
   } catch (e) {}
   var ws = panel.widgets();

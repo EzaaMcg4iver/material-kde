@@ -1,7 +1,12 @@
 # Material KDE — Becca ChromeOS
 
 Tema KDE Plasma 6.8.4 gaya ChromeOS/Android Material, dibuat Becca Labs.
-**v2.2.3: background abu app aktif dihilangin**, cukup titik bawah aja
+**v2.3.0: ikon bluetooth+notifikasi kiriman user** (zip
+`stat_sys_data_bluetooth`/`stat_sys_ringer_silent`, ditrace jadi SVG +
+besar disesuaikan sejajar wifi/baterai) **+ sudut atas taskbar rounded
+beneran kepake** (panel-background desktoptheme upstream yang aktif
+ditimpa shelf rounded Becca radius 24, inset panel 16px tiap sisi —
+sebelumnya panel upstream kotak, makanya ora rounded). v2.2.3: background abu app aktif dihilangin, cukup titik bawah aja
 (semua state tasks tanpa kotak/pill abu). v2.2.2: indikator app aktif satu titik kecil. v2.2.1: baterai dobel dibenerin (widget standalone samping jam dihapus, sisa baterai tray persis samping Wi-Fi; default hide tray:
 weather, keyboard layout, clipboard, Cachy updates, display
 configuration, brightness, camera indicator, dwell clicker, disk
@@ -20,7 +25,7 @@ sebagai opsi. Inter disarankan sebagai font sistem.
 
 - **Plasma Style** `BeccaChromeOSLight` / `BeccaChromeOSDark` — dock/shelf
   sudut atas kanan-kiri melengkung (radius 24, bawah nempel tepi layar,
-  inset 10px tiap sisi), panel launcher/dialog rounded gede (radius 28),
+  inset 16px tiap sisi), panel launcher/dialog rounded gede (radius 28),
   search pill, tile app rounded, tooltip/button/lineedit pill Material.
 - **Colors** `BeccaChromeOSLight` / `BeccaChromeOSDark` — skema warna mono:
   light `#FAFAFC/#FFFFFF/#F0F0F4`, dark `#0E0E12/#16161C/#1C1C22`.
@@ -68,7 +73,7 @@ bash install.sh light
 ```
 
 Tanpa `--layout` panel ora direset; installer tetap bikin sudut atas
-dock melengkung (panel bawah di-inset 10px kiri/kanan), jam satu baris kecil
+dock melengkung (panel bawah di-inset 16px kiri/kanan), jam satu baris kecil
 (Inter 10, ora auto ngikut tinggi panel), ikon tray wifi/baterai/volume
 lebih gede, search launcher ora kepotong, tile select launcher lebih
 kecil + abu ringan, ikon launcher diganti dot-grid ChromeOS.

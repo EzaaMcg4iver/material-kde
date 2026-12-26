@@ -48,6 +48,24 @@ def battery_icon(col, pct, charging=False, bg="#FFFFFF"):
     return svg(f'<g transform="translate(5 -3.6) scale(0.95)">'
                f'<path d="{d}" fill="{col}" fill-rule="evenodd"/></g>')
 
+# Ikon bluetooth+notifikasi kiriman user (zip stat_sys_data_bluetooth /
+# stat_sys_ringer_silent Android), ditrace dari PNG alpha jadi SVG.
+USER_BT = "M13.5 40L11.5 42L10 42L8 39L18.5 31L19 29.25L9.75 22.75L8.25 21.25L8.25 19.75L9.75 18L11.5 18L19.75 24.25L20 10.75L21 9L23.25 8.75L37 19.25L37 22.5L27.75 29.25L27.5 30.5L36.5 37L37.25 39.75L23.25 51.25L21 51L20 49.25L20 36L18.75 36ZM26.75 17L25.75 16L24.5 16.75L24.75 25.5L31 21.5L31 20.25ZM27 42.5L30.75 40L31 38.75L25.75 34.5L24.75 34.5L24.75 43.75L26 43.75Z"
+USER_NOTIF = "M32.25 39L20 27L20.25 39.5ZM11 11.75L47 47.5L47.25 48.75L45 51L37.25 43.75L11.75 43.5L11.75 39.75L15.75 39L16 22.25L6.25 12.75L8.5 10L9.5 10ZM32.75 14L36.5 16L40 21L41 25L40.75 35L36.75 31.25L36.25 23.25L33.5 19L29 17.25L23.5 18.25L21.25 16L21.25 15L25 13.5L25.25 11L27.25 9L29.5 9L30.75 10L31.5 13.25ZM28.75 50L25.75 49.25L24 46.25L32.25 46L32 48Z"
+
+def bluetooth_icon(col, opacity=1):
+    # glyph asli 30x44 di (8,8) dalam frame 45x60; skala 0.68 -> tinggi
+    # ~30 di kanvas 48, sejajar wifi/baterai tray.
+    op = f' opacity="{opacity}"' if opacity != 1 else ""
+    return svg(f'<g transform="translate(8.4 3.6) scale(0.68)"{op}>'
+               f'<path d="{USER_BT}" fill="{col}" fill-rule="evenodd"/></g>')
+
+def notification_icon(col):
+    # glyph asli 42x43 di (6,9) dalam frame 57x60; skala 0.62 -> tinggi
+    # ~27 di kanvas 48, sejajar ikon tray lain.
+    return svg(f'<g transform="translate(7.3 5.1) scale(0.62)">'
+               f'<path d="{USER_NOTIF}" fill="{col}" fill-rule="evenodd"/></g>')
+
 def launcher_icon(col):
     # Launcher ChromeOS: dot-grid 3x3 (ganti logo Apple sisa tema macOS)
     dots = "".join(f'<circle cx="{13 + i * 11}" cy="{13 + j * 11}" r="3.4" fill="{col}"/>'
@@ -132,10 +150,11 @@ def icon_theme(theme, glyph, inherit):
         for n in names:
             w(os.path.join(st, n + ".svg"), volume_icon(glyph, lvl))
     for n in ("bluetooth-active", "bluetooth", "bluetooth-paired"):
-        w(os.path.join(st, n + ".svg"), simple_icon(glyph, "bluetooth"))
-    w(os.path.join(st, "bluetooth-disabled.svg"), simple_icon(glyph, "bluetooth"))
-    for n in ("notifications", "notification", "preferences-system-notifications"):
-        w(os.path.join(st, n + ".svg"), simple_icon(glyph, "bell"))
+        w(os.path.join(st, n + ".svg"), bluetooth_icon(glyph))
+    w(os.path.join(st, "bluetooth-disabled.svg"), bluetooth_icon(glyph, 0.4))
+    for n in ("notifications", "notification", "preferences-system-notifications",
+              "notifications-disabled", "notification-disabled"):
+        w(os.path.join(st, n + ".svg"), notification_icon(glyph))
     for n in ("klipper", "clipboard", "edit-paste"):
         w(os.path.join(st, n + ".svg"), simple_icon(glyph, "clipboard"))
     w(os.path.join(st, "kdeconnect.svg"), simple_icon(glyph, "phone"))
@@ -202,10 +221,8 @@ def upstream_icons(theme, variant, glyph):
         if out: w(os.path.join(st, name + ".svg"), out)
     put("network-wired", "network.svg", "network-wired")
     put("network-wired-activated", "network.svg", "network-wired-activated")
-    put("bluetooth", "network.svg", "network-bluetooth-activated")
-    put("bluetooth-active", "network.svg", "network-bluetooth-activated")
-    put("bluetooth-paired", "network.svg", "network-bluetooth-activated")
-    # Wifi/baterai: ikon kiriman user di icon_theme() (jangan ditimpa
+    # Wifi/baterai/bluetooth/notifikasi: ikon kiriman user di
+    # icon_theme() (jangan ditimpa
     # upstream). Volume/clipboard/notifikasi/kdeconnect/device: ikon
     # custom bersih di icon_theme(). Ekstrak upstream-nya rusak: grup
     # baterai transform-nya bikin blob hitam, klipper koordinatnya di
@@ -280,7 +297,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.2.3", "Category": "Plasma Theme"},
+                    "Version": "2.3.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), panel_background_svg(t["panel"]))
@@ -380,7 +397,7 @@ LAYOUT_JS = """// Shelf ChromeOS: launcher kiri, ikon app tengah, status+jam kan
 var panel = new Panel();
 panel.location = "bottom";
 panel.height = 46;
-// Sudut atas dock melengkung: panel dikasih inset 10px kiri/kanan biar
+// Sudut atas dock melengkung: panel dikasih inset 16px kiri/kanan biar
 // ora nempel tepi layar (kalo nempel, Plasma bikin sudutnya kotak).
 // Bawah tetap nempel tepi bawah, ora floating.
 try { panel.floating = false; } catch (e) {}
@@ -388,7 +405,7 @@ try { panel.alignment = "center"; } catch (e) {}
 try {
   var geo = screenGeometry(panel.screen);
   panel.lengthMode = "custom";
-  panel.length = geo.width - 20;
+  panel.length = geo.width - 32;
 } catch (e) {}
 // Launcher gaya ChromeOS: Application Dashboard (grid app + search di
 // atas), bukan menu sidebar Kickoff.
@@ -444,7 +461,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "2.2.3", "Category": "Global Theme"},
+                    "Version": "2.3.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     up = "ChromeOS-light" if t["name"] == "Light" else "ChromeOS"  # vinceliuice
     scheme = "ChromeOS" + t["name"]               # ChromeOSLight/Dark
@@ -491,6 +508,12 @@ def main():
     for t, up in [(LIGHT, "ChromeOS-light"), (DARK, "ChromeOS")]:
         w(os.path.join(SHARE, "plasma", "desktoptheme", up,
                        "widgets", "tasks.svg"), tasks_svg(t))
+        # Desktoptheme yang AKTIF itu upstream ChromeOS-light/ChromeOS,
+        # panel-background bawaannya kotak -> sudut atas dock ora rounded.
+        # Timpa pake shelf rounded Becca (radius 24 atas, bawah nempel).
+        w(os.path.join(SHARE, "plasma", "desktoptheme", up,
+                       "widgets", "panel-background.svg"),
+          panel_background_svg(t["panel"]))
     n = sum(len(f) for _, _, f in os.walk(SHARE))
     print(f"generated {n} files under share/")
 

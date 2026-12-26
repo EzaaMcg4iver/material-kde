@@ -4,7 +4,7 @@
 var panel = new Panel();
 panel.location = "bottom";
 panel.height = 46;
-// Sudut atas dock melengkung: panel dikasih inset 10px kiri/kanan biar
+// Sudut atas dock melengkung: panel dikasih inset 16px kiri/kanan biar
 // ora nempel tepi layar (kalo nempel, Plasma bikin sudutnya kotak).
 // Bawah tetap nempel tepi bawah, ora floating.
 try { panel.floating = false; } catch (e) {}
@@ -12,7 +12,7 @@ try { panel.alignment = "center"; } catch (e) {}
 try {
   var geo = screenGeometry(panel.screen);
   panel.lengthMode = "custom";
-  panel.length = geo.width - 20;
+  panel.length = geo.width - 32;
 } catch (e) {}
 // Launcher gaya ChromeOS: Application Dashboard (grid app + search di
 // atas), bukan menu sidebar Kickoff.
