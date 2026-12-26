@@ -34,6 +34,17 @@ Installer otomatis backup setting lama
 
 Kalo tampilan belum berubah sesudah install, logout/login sekali.
 
+## Update
+
+```bash
+cd material-kde
+git pull
+bash install.sh light
+```
+
+Tanpa `--layout` panel ora direset; installer tetap mengecilkan jam
+(Inter 11, ora auto ngikut tinggi panel) + ikon tray di panel yang ada.
+
 ## Uninstall / balik ke tema lama
 
 ```bash

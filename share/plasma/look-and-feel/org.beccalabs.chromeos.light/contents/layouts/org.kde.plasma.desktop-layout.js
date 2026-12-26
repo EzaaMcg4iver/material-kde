@@ -3,7 +3,7 @@
 // system tray + jam berdampingan di kanan shelf (paling dekat bawaan KDE).
 var panel = new Panel();
 panel.location = "bottom";
-panel.height = 52;
+panel.height = 46;
 try { panel.floating = true; } catch (e) {}
 try { panel.alignment = "center"; } catch (e) {}
 try { panel.lengthMode = "fill"; } catch (e) {}
@@ -14,7 +14,14 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", "");
 tasks.writeConfig("iconSize", 2);
 panel.addWidget("org.kde.plasma.panelspacer");
-panel.addWidget("org.kde.plasma.systemtray");
+var tray = panel.addWidget("org.kde.plasma.systemtray");
+tray.currentConfigGroup = ["General"];
+tray.writeConfig("scaleIconsToFit", false);
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", false);
+clock.writeConfig("autoFontAndSize", false);
+clock.writeConfig("fontFamily", "Inter");
+clock.writeConfig("fontSize", 11);
+clock.writeConfig("fontWeight", 500);
+clock.writeConfig("boldText", false);

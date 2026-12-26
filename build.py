@@ -21,25 +21,28 @@ def svg(body, vb="0 0 48 48"):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{body}</svg>\n'
 
 # ---------- ikon status gaya Android/ChromeOS ----------
-def wifi_icon(col, level):  # level 0..4 busur nyala
-    cx, cy = 24, 36
-    parts = [f'<circle cx="{cx}" cy="{cy}" r="3.2" fill="{col}"/>']
-    for i, r in enumerate((9, 16, 23)):
-        op = 1 if i < level else 0.22
-        a1, a2 = math.radians(225), math.radians(315)
-        x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
-        x2, y2 = cx + r * math.cos(a2), cy + r * math.sin(a2)
-        parts.append(f'<path d="M{x1:.1f} {y1:.1f} A{r} {r} 0 0 1 {x2:.1f} {y2:.1f}" fill="none" '
-                     f'stroke="{col}" stroke-width="4.6" stroke-linecap="round" opacity="{op}"/>')
-    return svg("".join(parts))
+def wifi_icon(col, level):  # gaya Material/ChromeOS: fan terisi, kecil di tengah
+    # path Material wifi 24x24, diskala 1.3 -> glyph ~31px di kanvas 48 (padding lega)
+    segs = [
+        "M5 13l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z",
+        "M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z",
+    ]
+    parts = []
+    for i, d in enumerate(segs):
+        op = 1 if level > i + 1 else 0.25
+        parts.append(f'<path d="{d}" fill="{col}" opacity="{op}"/>')
+    dot_op = 1 if level > 0 else 0.25
+    parts.append(f'<path d="M8 16l3 3 3-3c-1.65-1.66-4.34-1.66-6 0z" fill="{col}" opacity="{dot_op}"/>')
+    return svg(f'<g transform="translate(8.4 10) scale(1.3)">{"".join(parts)}</g>')
 
 def battery_icon(col, pct, charging=False):
-    fillw = max(0, min(26, 26 * pct / 100))
-    bolt = (f'<path d="M25 14 L17 27 h5.5 L20 36 L30 22 h-5.5 Z" fill="{col}"/>'
+    # badan kecil ala ChromeOS: 26x13, outline tipis, cap mungil
+    fillw = max(0, min(20, 20 * pct / 100))
+    bolt = (f'<path d="M25.5 16 L20 26 h3.8 L21.5 33 L28 22.5 h-3.8 Z" fill="{col}"/>'
             if charging else "")
-    inner = "" if charging else f'<rect x="8" y="18" width="{fillw:.1f}" height="12" rx="2.5" fill="{col}"/>'
-    return svg(f'<rect x="5" y="15" width="32" height="18" rx="5" fill="none" stroke="{col}" stroke-width="3"/>'
-               f'<path d="M40.5 20 v8 a4 4 0 0 0 0-8Z" fill="{col}"/>{inner}{bolt}')
+    inner = "" if charging else f'<rect x="12" y="20.5" width="{fillw:.1f}" height="7" rx="1.8" fill="{col}"/>'
+    return svg(f'<rect x="9" y="17.5" width="26" height="13" rx="4" fill="none" stroke="{col}" stroke-width="2.4"/>'
+               f'<path d="M37.5 21 v6 a3 3 0 0 0 0-6Z" fill="{col}"/>{inner}{bolt}')
 
 def volume_icon(col, level):  # 0 mute .. 3 high
     parts = [f'<path d="M8 19 v10 h6 l10 8 V11 L14 19 Z" fill="{col}"/>']
@@ -49,7 +52,7 @@ def volume_icon(col, level):  # 0 mute .. 3 high
         if i < level:
             parts.append(f'<path d="M31 {24-r*0.7:.0f} A{r} {r} 0 0 1 31 {24+r*0.7:.0f}" fill="none" '
                          f'stroke="{col}" stroke-width="4" stroke-linecap="round"/>')
-    return svg("".join(parts))
+    return svg(f'<g transform="translate(5.3 5.3) scale(0.78)">{"".join(parts)}</g>')
 
 def simple_icon(col, kind):
     if kind == "bluetooth":
@@ -138,7 +141,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.0.0", "Category": "Plasma Theme"},
+                    "Version": "1.1.0", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), frame_svg(t["panel"], radius=18))
@@ -200,7 +203,7 @@ def aurorae(t):
       "[General]\nActiveTextColor=" + t["text"] + "\nInactiveTextColor=" + t["muted"] + "\n"
       "UseTextShadow=false\nAnimation=0\n\n[Layout]\nBorderBottom=10\nBorderLeft=10\nBorderRight=10\n"
       "BorderTop=10\nTitleEdgeTop=6\nTitleEdgeBottom=6\nTitleEdgeLeft=14\nTitleEdgeRight=14\n"
-      "TitleHeight=30\nButtonHeight=30\nButtonWidth=38\nButtonSpacing=2\nTitleBorderLeft=14\n"
+      "TitleHeight=26\nButtonHeight=24\nButtonWidth=30\nButtonSpacing=1\nTitleBorderLeft=14\n"
       "TitleBorderRight=10\nExplicitButtonSpacer=0\nPaddingTop=0\nPaddingBottom=0\nPaddingRight=0\nPaddingLeft=0\n")
     # dekorasi: permukaan rounded, titlebar menyatu
     w(os.path.join(base, "decoration.svg"),
@@ -215,19 +218,19 @@ def aurorae(t):
           f'<g id="decoration-bottomright"><path d="M48 48 L64 48 A16 16 0 0 1 48 64 Z" fill="{t["surface"]}"/></g>',
           "0 0 64 64"))
     glyph = {
-        "minimize": f'<path d="M14 24 h20" stroke="{t["text"]}" stroke-width="3" stroke-linecap="round"/>',
-        "maximize": f'<rect x="15" y="15" width="18" height="18" rx="3" fill="none" stroke="{t["text"]}" stroke-width="3"/>',
-        "restore": f'<rect x="13" y="18" width="16" height="16" rx="3" fill="none" stroke="{t["text"]}" stroke-width="3"/>'
-                   f'<path d="M19 18 v-3 a3 3 0 0 1 3-3 h10 a3 3 0 0 1 3 3 v10 a3 3 0 0 1-3 3 h-3" fill="none" '
-                   f'stroke="{t["text"]}" stroke-width="3"/>',
-        "close": f'<path d="M16 16 L32 32 M32 16 L16 32" stroke="{t["text"]}" stroke-width="3" stroke-linecap="round"/>',
+        "minimize": f'<path d="M17 24 h14" stroke="{t["text"]}" stroke-width="2.2" stroke-linecap="round"/>',
+        "maximize": f'<rect x="18" y="18" width="12" height="12" rx="2" fill="none" stroke="{t["text"]}" stroke-width="2.2"/>',
+        "restore": f'<rect x="16" y="20" width="11" height="11" rx="2" fill="none" stroke="{t["text"]}" stroke-width="2.2"/>'
+                   f'<path d="M21 20 v-2 a2 2 0 0 1 2-2 h7 a2 2 0 0 1 2 2 v7 a2 2 0 0 1-2 2 h-2" fill="none" '
+                   f'stroke="{t["text"]}" stroke-width="2.2"/>',
+        "close": f'<path d="M18.5 18.5 L29.5 29.5 M29.5 18.5 L18.5 29.5" stroke="{t["text"]}" stroke-width="2.2" stroke-linecap="round"/>',
     }
     for btn, g in glyph.items():
         states = ""
         for state, bg in [("active", "none"), ("hover", t["hover"]), ("pressed", t["surface2"]),
                           ("inactive", "none"), ("deactivated", "none")]:
             op = ' opacity="0.45"' if state in ("inactive", "deactivated") else ""
-            states += (f'<g id="{state}-center"{op}><rect x="3" y="7" width="42" height="34" rx="17" '
+            states += (f'<g id="{state}-center"{op}><rect x="6" y="10" width="36" height="28" rx="14" '
                        f'fill="{bg}"/><g transform="translate(0,0)">{g}</g></g>')
         w(os.path.join(base, btn + ".svg"), svg(states, "0 0 48 48"))
 
@@ -237,7 +240,7 @@ LAYOUT_JS = """// Shelf ChromeOS: launcher kiri, ikon app tengah, status+jam kan
 // system tray + jam berdampingan di kanan shelf (paling dekat bawaan KDE).
 var panel = new Panel();
 panel.location = "bottom";
-panel.height = 52;
+panel.height = 46;
 try { panel.floating = true; } catch (e) {}
 try { panel.alignment = "center"; } catch (e) {}
 try { panel.lengthMode = "fill"; } catch (e) {}
@@ -248,10 +251,17 @@ tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", "");
 tasks.writeConfig("iconSize", 2);
 panel.addWidget("org.kde.plasma.panelspacer");
-panel.addWidget("org.kde.plasma.systemtray");
+var tray = panel.addWidget("org.kde.plasma.systemtray");
+tray.currentConfigGroup = ["General"];
+tray.writeConfig("scaleIconsToFit", false);
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", false);
+clock.writeConfig("autoFontAndSize", false);
+clock.writeConfig("fontFamily", "Inter");
+clock.writeConfig("fontSize", 11);
+clock.writeConfig("fontWeight", 500);
+clock.writeConfig("boldText", false);
 """
 
 def lookandfeel(t):
@@ -262,7 +272,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.0.0", "Category": "Global Theme"},
+                    "Version": "1.1.0", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "contents", "defaults"),
       "[kdeglobals][General]\nColorScheme=" + name + "\n\n"

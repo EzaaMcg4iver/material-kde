@@ -49,6 +49,33 @@ if [ "$LAYOUT" = "1" ]; then
 else
   apply plasma-apply-lookandfeel -a "$LNF"
 fi
+# Kecilkan jam + ikon tray di panel yang sudah ada (update tanpa --layout):
+# jam ChromeOS kecil (ora ngikut tinggi panel), ikon tray ora diskala penuh.
+if command -v qdbus6 >/dev/null 2>&1; then
+  qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+for (var i = 0; i < panels().length; i++) {
+  var panel = panels()[i];
+  panel.height = 46;
+  var ws = panel.widgets();
+  for (var j = 0; j < ws.length; j++) {
+    var w = ws[j];
+    if (w.type === "org.kde.plasma.digitalclock") {
+      w.currentConfigGroup = ["Appearance"];
+      w.writeConfig("showDate", false);
+      w.writeConfig("autoFontAndSize", false);
+      w.writeConfig("fontFamily", "Inter");
+      w.writeConfig("fontSize", 11);
+      w.writeConfig("fontWeight", 500);
+      w.writeConfig("boldText", false);
+    }
+    if (w.type === "org.kde.plasma.systemtray") {
+      w.currentConfigGroup = ["General"];
+      w.writeConfig("scaleIconsToFit", false);
+    }
+  }
+}' >/dev/null 2>&1 || true
+fi
+
 command -v qdbus6 >/dev/null 2>&1 && qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 
 echo "==> Restart plasmashell"
