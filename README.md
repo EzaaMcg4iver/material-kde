@@ -1,7 +1,8 @@
 # Material KDE — Becca ChromeOS
 
 Tema KDE Plasma 6 gaya ChromeOS/Android Material, dibuat Becca Labs.
-Light + Dark, mono (Inter disarankan sebagai font sistem).
+Fokus **Dark** (shelf gelap gaya ChromeOS), mono. Light tetap tersedia
+sebagai opsi. Inter disarankan sebagai font sistem.
 
 ## Isi
 
@@ -22,10 +23,11 @@ Light + Dark, mono (Inter disarankan sebagai font sistem).
 ```bash
 git clone https://github.com/EzaaMcg4iver/material-kde.git
 cd material-kde
-bash install.sh light --layout
+bash install.sh dark --layout
 ```
 
-Ganti `light` jadi `dark` buat versi gelap. `--layout` mereset panel jadi
+Tanpa argumen varian juga dark (default). Ganti `dark` jadi `light`
+kalo mau versi terang. `--layout` mereset panel jadi
 shelf ChromeOS; tanpa `--layout` panel lu ora diubah, cuma tema yang ganti.
 
 Installer otomatis backup setting lama
@@ -39,7 +41,7 @@ Kalo tampilan belum berubah sesudah install, logout/login sekali.
 ```bash
 cd material-kde
 git pull
-bash install.sh light
+bash install.sh dark
 ```
 
 Tanpa `--layout` panel ora direset; installer tetap mengecilkan jam

@@ -144,7 +144,7 @@ def plasma_style(t):
         "KPlugin": {"Id": name, "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Plasma Style ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.3.0", "Category": "Plasma Theme"},
+                    "Version": "1.3.1", "Category": "Plasma Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "colors"), color_scheme(t))
     w(os.path.join(base, "widgets", "panel-background.svg"), frame_svg(t["panel"], radius=18, margin=8))
@@ -276,7 +276,7 @@ def lookandfeel(t):
                     "Name": "Becca ChromeOS " + t["name"],
                     "Description": "Tema global ChromeOS Material (Becca Labs)",
                     "Authors": [{"Name": "Becca Labs"}], "License": "MIT",
-                    "Version": "1.3.0", "Category": "Global Theme"},
+                    "Version": "1.3.1", "Category": "Global Theme"},
         "X-Plasma-API": "5.0"}, indent=2) + "\n")
     w(os.path.join(base, "contents", "defaults"),
       "[kdeglobals][General]\nColorScheme=" + name + "\n\n"

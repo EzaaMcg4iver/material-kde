@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Install tema Becca ChromeOS Material untuk KDE Plasma 6.
-# Pemakaian: bash install.sh [light|dark] [--layout]
+# Pemakaian: bash install.sh [dark|light] [--layout]  (default: dark)
 #   --layout  sekalian reset panel jadi shelf ChromeOS (launcher kiri,
 #             ikon tengah, tray+jam kanan). Setting panel lama dibackup.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VARIANT="${1:-light}"
+VARIANT="${1:-dark}"
 LAYOUT=0
 for arg in "$@"; do [ "$arg" = "--layout" ] && LAYOUT=1; done
 case "$VARIANT" in
   light) NAME="BeccaChromeOSLight"; LNF="org.beccalabs.chromeos.light" ;;
   dark)  NAME="BeccaChromeOSDark";  LNF="org.beccalabs.chromeos.dark" ;;
-  *) echo "Varian ora dikenal: $VARIANT (pilih light atau dark)"; exit 1 ;;
+  *) echo "Varian ora dikenal: $VARIANT (pilih dark atau light)"; exit 1 ;;
 esac
 
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
